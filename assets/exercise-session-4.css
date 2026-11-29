@@ -1,0 +1,25 @@
+.session4-diagram { margin:18px 0; padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--bg-card); }
+.session4-tree-scroll { overflow-x:auto; max-width:100%; }
+.session4-diagram svg { display:block; width:100%; height:auto; color:var(--text-2); font-family:inherit; }
+.session4-diagram text { fill:var(--text-2); font-size:17px; }
+.session4-diagram .player,.session4-diagram .payoff { fill:var(--text); font-weight:600; }
+.session4-diagram .action { font-style:italic; }
+.session4-diagram .edge { fill:none; stroke:var(--text-3); stroke-width:1.7; }
+.session4-diagram .fan { fill:rgba(56,189,248,.035); stroke:var(--text-3); stroke-width:1.5; }
+.session4-diagram .decision-node { fill:var(--text); }
+.session4-diagram figcaption { font-size:.8rem; color:var(--text-3); line-height:1.5; margin-top:10px; }
+.session4-diagram .graph-up { fill:none; stroke:#38bdf8; stroke-width:1.5; stroke-dasharray:5 4; }
+.session4-diagram .graph-down { fill:none; stroke:#fb7185; stroke-width:1.5; stroke-dasharray:5 4; }
+.session4-diagram .graph-envelope { fill:none; stroke:var(--text); stroke-width:3; }
+.session4-page-nav { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; margin:40px 0; }
+
+/* Keep branch labels readable where an edge passes behind them. */
+.session4-diagram .action,.session4-diagram .player { paint-order:stroke fill; stroke:var(--bg-card); stroke-width:5px; stroke-linejoin:round; }
+
+/* Use the existing blue palette for this session's correction controls. */
+.example-box { --example:var(--blue-bright); --example-muted:var(--blue-muted); --example-border:var(--blue-border); --example-deep:var(--blue-muted); }
+.example-task { background:var(--blue-muted); }
+.official-statement ul,.example-task ul,.example-task ol { padding-left:24px; }
+.official-statement li,.example-task li { margin:6px 0; }
+.session4-diagram .state { fill:var(--blue-muted); stroke:var(--blue-bright); stroke-width:1.5; }
+.payoff-matrix u { text-underline-offset:4px; text-decoration-thickness:2px; color:var(--cyan-bright); }
