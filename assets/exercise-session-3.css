@@ -1,0 +1,17 @@
+.session3-diagram { margin:18px 0; padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--bg-card); }
+.session3-tree-scroll { overflow-x:auto; max-width:100%; }
+.session3-diagram svg { display:block; width:100%; height:auto; color:var(--text-2); font-family:inherit; }
+.session3-diagram text { fill:var(--text-2); font-size:17px; }
+.session3-diagram .player,.session3-diagram .payoff { fill:var(--text); font-weight:600; }
+.session3-diagram .action { font-style:italic; }
+.session3-diagram .edge { fill:none; stroke:var(--text-3); stroke-width:1.7; }
+.session3-diagram .fan { fill:rgba(56,189,248,.035); stroke:var(--text-3); stroke-width:1.5; }
+.session3-diagram .decision-node { fill:var(--text); }
+.session3-diagram figcaption { font-size:.8rem; color:var(--text-3); line-height:1.5; margin-top:10px; }
+.session3-diagram .graph-up { fill:none; stroke:#38bdf8; stroke-width:1.5; stroke-dasharray:5 4; }
+.session3-diagram .graph-down { fill:none; stroke:#fb7185; stroke-width:1.5; stroke-dasharray:5 4; }
+.session3-diagram .graph-envelope { fill:none; stroke:var(--text); stroke-width:3; }
+.session3-page-nav { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; margin:40px 0; }
+
+/* Keep branch labels readable where an edge passes behind them. */
+.session3-diagram .action,.session3-diagram .player { paint-order:stroke fill; stroke:var(--bg-card); stroke-width:5px; stroke-linejoin:round; }

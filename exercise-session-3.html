@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GAMETHEORY — Exercise Session 3 · Dynamic Games — Foundations</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+  };
+</script>
+<script async="" id="MathJax-script" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<style>
+:root {
+  --sidebar-bg: #070d18;
+  --sidebar-width: 280px;
+  --bg: #090e17;
+  --bg-card: #0f1726;
+  --bg-deep: #060a10;
+
+  /* ── THEORY IDENTITY (CYAN / BLUE) ── */
+  --cyan: #06b6d4;
+  --cyan-bright: #38bdf8;
+  --cyan-muted: rgba(6,182,212,0.1);
+  --cyan-border: rgba(6,182,212,0.3);
+  --cyan-gradient: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+  --blue-bright: #60a5fa;
+  --blue-muted: rgba(59,130,246,0.1);
+  --blue-border: rgba(59,130,246,0.3);
+  --purple-bright: #c084fc;
+  --purple-muted: rgba(168,85,247,0.1);
+  --purple-border: rgba(168,85,247,0.3);
+  --amber-bright: #fbbf24;
+  --amber-muted: rgba(245,158,11,0.08);
+  --amber-border: rgba(245,158,11,0.3);
+  --green-bright: #34d399;
+  --green-muted: rgba(16,185,129,0.1);
+  --green-border: rgba(16,185,129,0.3);
+
+  /* ── EXAMPLES / EXERCISES IDENTITY (RED / CORAL) ── */
+  --example: #fb7185;
+  --example-muted: rgba(251,113,133,0.08);
+  --example-border: rgba(251,113,133,0.35);
+  --example-deep: rgba(251,113,133,0.15);
+
+  --text: #f8fafc;
+  --text-2: #cbd5e1;
+  --text-3: #94a3b8;
+  --text-muted: #64748b;
+  --border: rgba(255,255,255,0.07);
+  --radius: 10px;
+  --radius-lg: 16px;
+  --font: 'Outfit', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:var(--font); background:var(--bg); color:var(--text); display:flex; min-height:100vh; -webkit-font-smoothing:antialiased; }
+
+/* ── SIDEBAR ── */
+.sidebar { width:var(--sidebar-width); background:var(--sidebar-bg); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:200; transition:transform .3s ease; overflow:hidden; }
+.sidebar:not(.open) { transform:translateX(-100%); }
+.sidebar-brand { padding:22px 20px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand h1 { font-size:1.25rem; font-weight:800; letter-spacing:1px; }
+.sidebar-brand h1 span { color:var(--cyan); }
+.sidebar-close { background:none; border:none; color:var(--text-3); font-size:1.4rem; cursor:pointer; }
+.sidebar-close:hover { color:var(--cyan); }
+.sidebar-nav { flex:1; overflow-y:auto; padding:12px 0; }
+.sidebar-group { display:flex; flex-direction:column; gap:2px; margin-top:6px; }
+.sidebar-group-title { padding:10px 22px 4px; font-size:0.82rem; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-3); }
+.sidebar-sublink { display:flex; align-items:center; gap:10px; padding:9px 22px 9px 36px; color:var(--text-3); text-decoration:none; font-size:0.85rem; font-weight:600; transition:all .2s; border-left:3px solid transparent; }
+.sidebar-sublink:hover { color:var(--text); background:rgba(255,255,255,0.04); }
+.sidebar-sublink.active { color:var(--cyan-bright); border-left-color:var(--cyan); background:var(--cyan-muted); }
+.sidebar-nav { display:flex; flex-direction:column; }
+.sidebar-nav > .sidebar-group, .sidebar-exercises { flex-shrink:0; }
+.sidebar-exercises { margin-top:auto; padding-top:20px; }
+.sidebar-exercises .sidebar-group-title { border-top:1px solid var(--border); padding-top:18px; }
+.sidebar-footer { padding:14px 16px; border-top:1px solid var(--border); }
+.sidebar-user { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; }
+.user-avatar { width: 44px; height: 44px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; }
+.user-dot { width:8px; height:8px; background:var(--cyan); border-radius:50%; border:2px solid var(--sidebar-bg); position:absolute; bottom:-2px; right:-2px; box-shadow:0 0 6px var(--cyan); }
+.user-info { overflow:hidden; }
+.user-name { font-size:0.82rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user-role { font-size:0.7rem; color:var(--text-muted); }
+
+/* ── TOPBAR ── */
+.topbar { height:64px; background:rgba(9,14,23,0.9); border-bottom:1px solid var(--border); backdrop-filter:blur(12px); position:sticky; top:0; z-index:100; display:flex; align-items:center; padding:0 28px; gap:16px; }
+.topbar-toggle { background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--text); width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.1rem; flex-shrink:0; transition:.2s; }
+.topbar-toggle:hover { border-color:var(--cyan-border); color:var(--cyan); }
+.topbar-breadcrumb { color:var(--text-3); font-size:0.86rem; display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.topbar-breadcrumb .sep { opacity:.4; }
+.topbar-breadcrumb strong { color:var(--text); font-weight:700; }
+
+/* ── SEGMENTED CHAPTER PROGRESS BAR ── */
+.chapter-progress-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-left: 20px;
+  padding: 0 2px;
+}
+.progress-segment {
+  flex: 1;
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.progress-segment:hover {
+  transform: scaleY(1.35);
+  filter: brightness(1.25);
+}
+.progress-segment.completed {
+  background: linear-gradient(90deg, #0284c7, #06b6d4);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.35);
+}
+.progress-segment.active {
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  border-color: rgba(167, 139, 250, 0.9);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6), 0 0 4px rgba(167, 139, 250, 0.4);
+}
+
+/* ── LAYOUT ── */
+.main-wrap { margin-left:var(--sidebar-width); flex:1; display:flex; flex-direction:column; transition:margin-left .3s; min-width:0; }
+.main-wrap.expanded { margin-left:0; }
+.main-content { padding:40px 44px 70px; max-width:920px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:32px; }
+
+/* ── PAGE TITLE ── */
+.page-title-block { border-bottom:1px solid var(--border); padding-bottom:24px; }
+.page-label { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--cyan); margin-bottom:8px; }
+.page-title-block h1 { font-size:2rem; font-weight:800; letter-spacing:-0.5px; line-height:1.15; }
+.page-title-block p { color:var(--text-3); font-size:0.95rem; margin-top:7px; }
+
+/* ── SECTION HEADER ── */
+.section-header { display:flex; align-items:center; gap:14px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-top:8px; scroll-margin-top:76px; }
+.section-label { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; padding:4px 12px; border-radius:999px; }
+.section-label.cyan { background:var(--cyan-muted); color:var(--cyan-bright); border:1px solid var(--cyan-border); }
+.section-label.blue { background:var(--blue-muted); color:var(--blue-bright); border:1px solid var(--blue-border); }
+.section-label.purple { background:var(--purple-muted); color:var(--purple-bright); border:1px solid var(--purple-border); }
+.section-label.green { background:var(--green-muted); color:var(--green-bright); border:1px solid var(--green-border); }
+.section-label.example { background:var(--example-muted); color:var(--example); border:1px solid var(--example-border); }
+.section-header h2 { font-size:1.3rem; font-weight:800; }
+
+/* ── THEORY CARDS ── */
+.concept-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; display:flex; flex-direction:column; gap:14px; position:relative; transition:transform .2s ease, border-color .2s ease; }
+.concept-card:hover { transform:translateY(-2px); border-color:var(--cyan-border); }
+.concept-card.cyan-top { border-top:3px solid var(--cyan); }
+.concept-card.blue-top { border-top:3px solid var(--blue-bright); }
+.concept-card.amber-top { border-top:3px solid var(--amber-bright); }
+.concept-card.purple-top { border-top:3px solid var(--purple-bright); }
+.concept-card.green-top { border-top:3px solid var(--green-bright); }
+
+.card-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; }
+.card-title.cyan { color:var(--cyan-bright); }
+.card-title.blue { color:var(--blue-bright); }
+.card-title.amber { color:var(--amber-bright); }
+.card-title.purple { color:var(--purple-bright); }
+.card-title.green { color:var(--green-bright); }
+.card-heading { font-size:1.05rem; font-weight:800; color:var(--text); }
+
+.body-text { font-size:0.92rem; color:var(--text-2); line-height:1.72; }
+.body-text p + p { margin-top:9px; }
+.body-text ul { margin-left:20px; margin-top:6px; display:flex; flex-direction:column; gap:4px; }
+.body-text li { line-height:1.6; }
+
+/* ── KEY NOTES ── */
+.key-note { font-size:0.9rem; color:var(--text-2); line-height:1.65; border-left:3px solid var(--cyan); padding:12px 18px; background:var(--cyan-muted); border-radius:0 var(--radius) var(--radius) 0; }
+.key-note.blue { border-left-color:var(--blue-bright); background:var(--blue-muted); }
+.key-note.amber { border-left-color:var(--amber-bright); background:var(--amber-muted); }
+.key-note.purple { border-left-color:var(--purple-bright); background:var(--purple-muted); }
+.key-note.green { border-left-color:var(--green-bright); background:var(--green-muted); }
+.key-note.red { border-left-color:var(--example); background:var(--example-muted); }
+.key-note strong { color:var(--text); font-weight:800; }
+
+/* ── MATH DISPLAYS ── */
+.math-display { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--radius); padding:14px 20px; text-align:center; margin:4px 0; overflow-x:auto; }
+.math-display.boxed { border-color:var(--cyan-border); background:var(--cyan-muted); }
+.math-display.boxed-blue { border-color:var(--blue-border); background:var(--blue-muted); }
+.math-display.boxed-purple { border-color:var(--purple-border); background:var(--purple-muted); }
+.math-display.boxed-amber { border-color:var(--amber-border); background:var(--amber-muted); }
+
+/* ── MEMORY BOX ── */
+.memory-box { background:rgba(6,182,212,0.06); border:1px solid var(--cyan-border); border-radius:var(--radius); padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.memory-box-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--cyan-bright); }
+.memory-row { display:flex; gap:16px; flex-wrap:wrap; }
+.memory-item { flex:1; min-width:140px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:8px; padding:10px 14px; }
+.memory-item .mi-label { font-size:0.78rem; font-weight:800; color:var(--cyan-bright); margin-bottom:4px; }
+.memory-item .mi-text { font-size:0.85rem; color:var(--text-2); line-height:1.5; }
+
+/* ── PRACTICAL BOX ── */
+.practical-box { background:rgba(16,185,129,0.05); border:1px solid var(--green-border); border-radius:var(--radius); padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.practical-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--green-bright); }
+
+/* ── EXAMPLE BOXES (RED / CORAL) ── */
+.example-box { background:var(--example-muted); border:1px solid var(--example-border); border-left:4px solid var(--example); border-radius:var(--radius-lg); padding:24px; display:flex; flex-direction:column; gap:14px; }
+.example-badge { display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; padding:4px 12px; border-radius:999px; background:var(--example-deep); color:var(--example); border:1px solid var(--example-border); width:fit-content; }
+.example-context { font-size:0.92rem; color:var(--text-2); line-height:1.7; }
+.example-task { background:rgba(251,113,133,0.06); border:1px dashed var(--example-border); border-radius:8px; padding:11px 16px; font-size:0.88rem; color:var(--text); line-height:1.6; }
+.example-task strong { color:var(--example); text-transform:uppercase; font-size:0.75rem; letter-spacing:0.6px; margin-right:6px; }
+
+/* ── GAME TYPE TAGS ── */
+.tag-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+.game-tag { display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; padding:3px 10px; border-radius:999px; }
+.game-tag.cyan { background:var(--cyan-muted); color:var(--cyan-bright); border:1px solid var(--cyan-border); }
+.game-tag.amber { background:var(--amber-muted); color:var(--amber-bright); border:1px solid var(--amber-border); }
+.game-tag.red { background:var(--example-muted); color:var(--example); border:1px solid var(--example-border); }
+.game-tag.purple { background:var(--purple-muted); color:var(--purple-bright); border:1px solid var(--purple-border); }
+.game-tag.green { background:var(--green-muted); color:var(--green-bright); border:1px solid var(--green-border); }
+.game-tag.blue { background:var(--blue-muted); color:var(--blue-bright); border:1px solid var(--blue-border); }
+
+/* ── PAYOFF MATRIX ── */
+.matrix-wrap { overflow-x:auto; margin:4px 0; }
+.payoff-matrix { border-collapse:collapse; font-family:var(--font); font-size:0.9rem; min-width:280px; margin:0 auto; }
+.payoff-matrix th,.payoff-matrix td { padding:10px 18px; border:1px solid rgba(255,255,255,0.1); text-align:center; }
+.payoff-matrix th { background:rgba(255,255,255,0.03); color:var(--text-3); font-weight:700; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.4px; }
+.payoff-matrix td { background:rgba(9,14,23,0.6); color:var(--text-2); font-weight:600; }
+.payoff-matrix .row-label { color:var(--text); font-weight:700; background:rgba(255,255,255,0.02); }
+.payoff-matrix .ne-cell { background:var(--cyan-muted) !important; color:var(--cyan-bright) !important; font-weight:800; border-color:var(--cyan-border) !important; }
+
+/* ── TOGGLE & COLLAPSIBLE ── */
+.toggle-btn { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border); color:var(--text-2); font-family:var(--font); font-size:0.82rem; font-weight:700; padding:8px 16px; border-radius:999px; cursor:pointer; transition:all .2s ease; width:fit-content; }
+.toggle-btn:hover { border-color:var(--cyan-border); color:var(--cyan-bright); background:var(--cyan-muted); }
+.toggle-btn.example-toggle { border-color:var(--example-border); color:var(--example); background:var(--example-muted); }
+.toggle-btn.example-toggle:hover { border-color:var(--example); color:#fff; background:var(--example-deep); }
+.toggle-btn .arrow { font-size:0.65rem; transition:transform .25s ease; display:inline-block; }
+.toggle-btn.open .arrow { transform:rotate(180deg); }
+.collapsible { display:none; margin-top:10px; background:rgba(6,10,16,0.85); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; font-size:0.9rem; color:var(--text-2); line-height:1.7; }
+.collapsible.open { display:block; animation:fadeDown .2s ease; }
+.collapsible strong { color:var(--text); font-weight:700; }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);} }
+
+/* ── DEMO STEPS ── */
+.demo-step { display:flex; gap:14px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); }
+.demo-step:last-child { border-bottom:none; padding-bottom:0; }
+.step-num { min-width:26px; height:26px; background:var(--cyan-muted); border:1px solid var(--cyan-border); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:800; color:var(--cyan-bright); flex-shrink:0; margin-top:2px; }
+.step-num.coral { background:var(--example-deep); border-color:var(--example-border); color:var(--example); }
+.step-body { flex:1; }
+
+/* ── PROPOSITION BOX ── */
+.prop-box { background:var(--blue-muted); border:1px solid var(--blue-border); border-left:4px solid var(--blue-bright); border-radius:var(--radius-lg); padding:22px 24px; display:flex; flex-direction:column; gap:12px; }
+.prop-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--blue-bright); }
+
+/* ── COMPARISON TABLE ── */
+.comparison-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.comparison-table th { background:rgba(255,255,255,0.04); color:var(--text-3); font-weight:800; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; padding:10px 16px; border-bottom:1px solid var(--border); text-align:left; }
+.comparison-table td { padding:10px 16px; border-bottom:1px solid var(--border); color:var(--text-2); line-height:1.5; vertical-align:top; }
+.comparison-table tr:last-child td { border-bottom:none; }
+.comparison-table td:first-child { font-weight:700; color:var(--text); width:24%; }
+.comparison-table td:nth-child(2) { color:var(--cyan-bright); font-weight:600; }
+.comparison-table td:nth-child(3) { color:var(--example); font-weight:600; }
+
+/* ── IMPLICATION MAP ── */
+.impl-map { display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0; }
+.impl-node { padding:12px 24px; border-radius:var(--radius); font-weight:700; font-size:0.9rem; text-align:center; width:100%; max-width:420px; }
+.impl-node.blue { background:var(--blue-muted); border:1px solid var(--blue-border); color:var(--blue-bright); }
+.impl-node.cyan { background:var(--cyan-muted); border:1px solid var(--cyan-border); color:var(--cyan-bright); }
+.impl-node.amber { background:var(--amber-muted); border:1px solid var(--amber-border); color:var(--amber-bright); }
+.impl-node.purple { background:var(--purple-muted); border:1px solid var(--purple-border); color:var(--purple-bright); }
+.impl-arrow { color:var(--text-muted); font-size:1.4rem; line-height:1; }
+.impl-label { font-size:0.75rem; color:var(--text-muted); font-style:italic; }
+
+/* ── NOTATION TABLE ── */
+.notation-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.notation-table td { padding:8px 14px; border-bottom:1px solid var(--border); color:var(--text-2); line-height:1.5; }
+.notation-table td:first-child { font-weight:700; color:var(--cyan-bright); white-space:nowrap; padding-right:20px; width:38%; }
+.notation-table tr:last-child td { border-bottom:none; }
+
+/* ── REVISION MAP ── */
+.revision-step { display:flex; gap:16px; padding:16px 0; border-bottom:1px solid var(--border); }
+.revision-step:last-child { border-bottom:none; }
+.revision-num { min-width:38px; height:38px; background:var(--cyan-gradient); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; font-weight:800; color:#fff; flex-shrink:0; }
+.revision-body { flex:1; padding-top:4px; }
+.revision-body strong { color:var(--text); font-weight:800; }
+.revision-body p { color:var(--text-2); font-size:0.9rem; margin-top:4px; line-height:1.6; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:900px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .main-wrap { margin-left:0 !important; }
+  .main-content { padding:24px 20px 40px; }
+  .topbar { padding:0 16px; gap:12px; }
+  .topbar-breadcrumb { font-size:0.8rem; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chapter-progress-bar { margin-left:12px; gap:4px; }
+  .progress-segment { height:5px; }
+}
+@media (max-width:600px) {
+  .topbar-breadcrumb { display:none; }
+  .chapter-progress-bar { margin-left:4px; }
+}
+
+/* Continuation: retain the existing course cards, matrices and disclosures. */
+.payoff-matrix caption { font-size:.75rem; color:var(--text-3); line-height:1.5; padding:0 0 10px; caption-side:top; }
+.step-body { min-width:0; }
+.body-text, .step-body, .example-context, .key-note { overflow-wrap:break-word; }
+.notation-table { table-layout:fixed; }
+.notation-table td:first-child { white-space:normal; width:38%; }
+.notation-table td { overflow-wrap:anywhere; }
+mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; max-width:100%; padding:3px 0; }
+.br-figure { margin:18px 0 8px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+.br-figure svg { display:block; width:100%; max-width:430px; height:auto; margin:auto; }
+.br-figure figcaption { color:var(--text-3); font-size:.83rem; line-height:1.6; margin-top:10px; }
+.br-legend { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; font-size:.8rem; margin-top:8px; }
+.br-one { color:var(--cyan-bright); } .br-two { color:var(--example); } .br-ne { color:var(--amber-bright); }
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:2px solid var(--cyan-bright); outline-offset:4px; }
+@media(max-width:600px) {
+  .concept-card, .example-box, .prop-box { padding:18px 16px; }
+  .collapsible { padding:16px 12px; }
+  .section-header { align-items:flex-start; flex-wrap:wrap; gap:10px; }
+  .section-header h2 { font-size:1.2rem; }
+  .math-display { padding:12px 8px; }
+  .notation-table td { padding:8px 6px; }
+}
+
+/* Preserve the layout when long formulas and tables are opened on tablets. */
+.step-body { min-width:0; }
+.collapsible { scroll-margin-top:80px; min-width:0; }
+.topbar-breadcrumb { min-width:0; flex-shrink:1; }
+.chapter-progress-bar { min-width:60px; }
+mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; max-width:100%; padding:3px 0; }
+.notation-table { table-layout:fixed; }
+.notation-table td:first-child { white-space:normal; }
+.notation-table td { overflow-wrap:anywhere; }
+@media(max-width:900px) {
+  .main-content { min-width:0; }
+  .concept-card, .prop-box, .example-box { min-width:0; }
+}
+</style>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link rel="stylesheet" href="assets/ne-payoffs.css"/>
+<link rel="stylesheet" href="assets/sidebar-chapters.css?v=1"><link rel="stylesheet" href="assets/exercise-session-3.css?v=1"></head>
+<body>
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar open" id="sidebar">
+<div class="sidebar-brand">
+<h1>GAMETHEORY<span>.</span></h1>
+<button aria-label="Close course menu" class="sidebar-close" onclick="toggleSidebar()">✕</button>
+</div>
+<nav aria-label="Course and exercises" class="sidebar-nav"><div class="sidebar-chapter"><details class="sidebar-chapter-fold"><summary class="sidebar-group-title"><span>Chapter 1 — Static Games</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter1.html">01 — Normal Form Games &amp; Dominance</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="nash-equilibrium.html">02 — Nash Equilibrium in Pure Strategies</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="mixed-strategies.html">03 — Mixed Strategies &amp; Dominance</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="mixed-nash-equilibrium.html">04 — Nash Equilibrium in Mixed Strategies</a></div></div></details><div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-1.html">Exercise Session 1 — Pure Strategies</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-2.html">Exercise Session 2 — Mixed Strategies</a></div></div>
+<div class="sidebar-chapter"><details class="sidebar-chapter-fold" open><summary class="sidebar-group-title"><span>Chapter 2 — Dynamic Games</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter2.html">01 — Extensive Form &amp; Strategies</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-equilibria.html">02 — Nash, SPE &amp; Backward Induction</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-time.html">03 — Time &amp; Discounting</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="repeated-games.html">04 — Repeated Games</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-examples.html">Worked Examples I — Foundations</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-time-examples.html">Worked Examples II — Time &amp; Static Moves</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="repeated-games-examples.html">Worked Examples III — Repeated Games</a></div></div></details><div class="sidebar-group"><a class="sidebar-sublink active" aria-current="page" href="exercise-session-3.html">Exercise Session 3 — Foundations</a></div>
+<div class="sidebar-group"><span class="sidebar-sublink" aria-disabled="true" style="opacity:.6">Exercise Session 4 — Extensions <small>· Coming soon</small></span></div></div>
+<div class="sidebar-chapter"><details class="sidebar-chapter-fold"><summary class="sidebar-group-title"><span>Chapter 3 — Games with Imperfect Information</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter3.html">01 — Decision Problems &amp; Optimal Strategies</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="bayes-nash-equilibrium.html">02 — Games &amp; Bayes-Nash Equilibrium</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="imperfect-information-examples.html">Worked Examples</a></div></div></details><div class="sidebar-group"><span class="sidebar-sublink" aria-disabled="true" style="opacity:.6">Exercise Session 5 — Games with Imperfect Information <small>· Coming soon</small></span></div></div></nav>
+<div class="sidebar-footer">
+<div class="sidebar-user">
+<div class="user-avatar" style="background:transparent;">
+<img alt="STAR NOVA" src="images/avatar.png" style="width:100%;height:100%;border-radius:8px;object-fit:cover;"/>
+<span class="user-dot"></span>
+</div>
+<div class="user-info">
+<div class="user-name">STAR NOVA</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- ═══ MAIN ═══ -->
+<div class="main-wrap" id="main-wrap">
+<div class="topbar">
+<button aria-label="Toggle course menu" class="topbar-toggle" onclick="toggleSidebar()">☰</button>
+<div class="topbar-breadcrumb"><strong>Exercise Session 3</strong></div>
+<div aria-label="Exercise progress" class="chapter-progress-bar" id="chapterProgressBar" role="progressbar">
+<div aria-label="Subsection 1" class="progress-segment active" data-index="0"></div>
+<div aria-label="Subsection 2" class="progress-segment" data-index="1"></div>
+<div aria-label="Subsection 3" class="progress-segment" data-index="2"></div>
+<div aria-label="Subsection 4" class="progress-segment" data-index="3"></div>
+<div aria-label="Subsection 5" class="progress-segment" data-index="4"></div>
+<div aria-label="Subsection 6" class="progress-segment" data-index="5"></div>
+<div aria-label="Subsection 7" class="progress-segment" data-index="6"></div>
+<div aria-label="Subsection 8" class="progress-segment" data-index="7"></div>
+</div>
+</div>
+<div class="main-content"><div class="page-title-block"><div class="page-label">Exercises · Dynamic Games — Foundations</div><h1>Exercise Session 3</h1><p>Dynamic games with perfect information - Foundations</p>
+</div>
+<div class="section-header subsection-target" data-subsection="Exercise 1" id="exercise-1"><span class="section-label example">Exercise 1</span><h2>Centipede game.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 1. — Centipede game. — Consider the following game.</p>
+<figure class="session3-diagram" id="centipede-original"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Centipede game with 4 remaining decision nodes"><svg viewBox="0 0 750 200" style="min-width:650px" role="img" aria-labelledby="centipede-original-title"><title id="centipede-original-title">Centipede game with 4 remaining decision nodes</title><defs><marker id="centipede-original-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><circle class="decision-node" cx="60" cy="65" r="4.5"/><text x="60" y="51" text-anchor="middle" class="player">P₁</text><path class="edge" d="M70 65 L195 65" marker-end="url(#centipede-original-arrow)"/><text x="135" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M60 75 L60 145" marker-end="url(#centipede-original-arrow)"/><text x="78" y="116" text-anchor="middle" class="action">Q</text><text x="60" y="176" text-anchor="middle" class="payoff">(2, 1)</text><circle class="decision-node" cx="210" cy="65" r="4.5"/><text x="210" y="51" text-anchor="middle" class="player">P₂</text><path class="edge" d="M220 65 L345 65" marker-end="url(#centipede-original-arrow)"/><text x="285" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M210 75 L210 145" marker-end="url(#centipede-original-arrow)"/><text x="228" y="116" text-anchor="middle" class="action">Q</text><text x="210" y="176" text-anchor="middle" class="payoff">(1, 4)</text><circle class="decision-node" cx="360" cy="65" r="4.5"/><text x="360" y="51" text-anchor="middle" class="player">P₁</text><path class="edge" d="M370 65 L495 65" marker-end="url(#centipede-original-arrow)"/><text x="435" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M360 75 L360 145" marker-end="url(#centipede-original-arrow)"/><text x="378" y="116" text-anchor="middle" class="action">Q</text><text x="360" y="176" text-anchor="middle" class="payoff">(4, 3)</text><circle class="decision-node" cx="510" cy="65" r="4.5"/><text x="510" y="51" text-anchor="middle" class="player">P₂</text><path class="edge" d="M520 65 L622 65" marker-end="url(#centipede-original-arrow)"/><text x="585" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M510 75 L510 145" marker-end="url(#centipede-original-arrow)"/><text x="528" y="116" text-anchor="middle" class="action">Q</text><text x="510" y="176" text-anchor="middle" class="payoff">(3, 6)</text><text x="660" y="71" text-anchor="middle" class="payoff">(6, 5)</text></svg></div><figcaption>Payoffs: (Player 1, Player 2).</figcaption></figure>
+</div></div>
+<div class="example-box" id="ex1-q1"><div class="example-task">1) Find the subgame perfect equilibria.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex1-q1-solution" aria-expanded="false" data-label="Correction — Q1" onclick="toggle(this,'ex1-q1-solution')"><span class="toggle-label">Show Correction — Q1</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex1-q1-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Last decision node — Player 2</strong><div class="body-text"><p>Quit gives Player 2 $6$; Continue gives $5$. Choose $Q$ and replace this minimal subgame by its payoff.</p>
+<div class="math-display">$$6>5\quad\Rightarrow\quad(3,6).$$</div><figure class="session3-diagram" id="centipede-reduction-1"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Centipede game with 3 remaining decision nodes"><svg viewBox="0 0 750 200" style="min-width:650px" role="img" aria-labelledby="centipede-reduction-1-title"><title id="centipede-reduction-1-title">Centipede game with 3 remaining decision nodes</title><defs><marker id="centipede-reduction-1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><circle class="decision-node" cx="60" cy="65" r="4.5"/><text x="60" y="51" text-anchor="middle" class="player">P₁</text><path class="edge" d="M70 65 L195 65" marker-end="url(#centipede-reduction-1-arrow)"/><text x="135" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M60 75 L60 145" marker-end="url(#centipede-reduction-1-arrow)"/><text x="78" y="116" text-anchor="middle" class="action">Q</text><text x="60" y="176" text-anchor="middle" class="payoff">(2, 1)</text><circle class="decision-node" cx="210" cy="65" r="4.5"/><text x="210" y="51" text-anchor="middle" class="player">P₂</text><path class="edge" d="M220 65 L345 65" marker-end="url(#centipede-reduction-1-arrow)"/><text x="285" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M210 75 L210 145" marker-end="url(#centipede-reduction-1-arrow)"/><text x="228" y="116" text-anchor="middle" class="action">Q</text><text x="210" y="176" text-anchor="middle" class="payoff">(1, 4)</text><circle class="decision-node" cx="360" cy="65" r="4.5"/><text x="360" y="51" text-anchor="middle" class="player">P₁</text><path class="edge" d="M370 65 L472 65" marker-end="url(#centipede-reduction-1-arrow)"/><text x="435" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M360 75 L360 145" marker-end="url(#centipede-reduction-1-arrow)"/><text x="378" y="116" text-anchor="middle" class="action">Q</text><text x="360" y="176" text-anchor="middle" class="payoff">(4, 3)</text><text x="510" y="71" text-anchor="middle" class="payoff">(3, 6)</text></svg></div><figcaption>Solved continuation replaced by its equilibrium payoff. Remaining branches are possible choices, not the realized path.</figcaption></figure>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Player 1’s second decision node</strong><div class="body-text"><p>Quit gives Player 1 $4$; Continue now gives $3$. Choose $Q$.</p>
+<div class="math-display">$$4>3\quad\Rightarrow\quad(4,3).$$</div><figure class="session3-diagram" id="centipede-reduction-2"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Centipede game with 2 remaining decision nodes"><svg viewBox="0 0 750 200" style="min-width:650px" role="img" aria-labelledby="centipede-reduction-2-title"><title id="centipede-reduction-2-title">Centipede game with 2 remaining decision nodes</title><defs><marker id="centipede-reduction-2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><circle class="decision-node" cx="60" cy="65" r="4.5"/><text x="60" y="51" text-anchor="middle" class="player">P₁</text><path class="edge" d="M70 65 L195 65" marker-end="url(#centipede-reduction-2-arrow)"/><text x="135" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M60 75 L60 145" marker-end="url(#centipede-reduction-2-arrow)"/><text x="78" y="116" text-anchor="middle" class="action">Q</text><text x="60" y="176" text-anchor="middle" class="payoff">(2, 1)</text><circle class="decision-node" cx="210" cy="65" r="4.5"/><text x="210" y="51" text-anchor="middle" class="player">P₂</text><path class="edge" d="M220 65 L322 65" marker-end="url(#centipede-reduction-2-arrow)"/><text x="285" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M210 75 L210 145" marker-end="url(#centipede-reduction-2-arrow)"/><text x="228" y="116" text-anchor="middle" class="action">Q</text><text x="210" y="176" text-anchor="middle" class="payoff">(1, 4)</text><text x="360" y="71" text-anchor="middle" class="payoff">(4, 3)</text></svg></div><figcaption>Solved continuation replaced by its equilibrium payoff. Remaining branches are possible choices, not the realized path.</figcaption></figure>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Player 2’s first decision node</strong><div class="body-text"><p>Quit gives Player 2 $4$; Continue now gives $3$. Choose $Q$.</p>
+<div class="math-display">$$4>3\quad\Rightarrow\quad(1,4).$$</div><figure class="session3-diagram" id="centipede-reduction-3"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Centipede game with 1 remaining decision nodes"><svg viewBox="0 0 750 200" style="min-width:650px" role="img" aria-labelledby="centipede-reduction-3-title"><title id="centipede-reduction-3-title">Centipede game with 1 remaining decision nodes</title><defs><marker id="centipede-reduction-3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><circle class="decision-node" cx="60" cy="65" r="4.5"/><text x="60" y="51" text-anchor="middle" class="player">P₁</text><path class="edge" d="M70 65 L172 65" marker-end="url(#centipede-reduction-3-arrow)"/><text x="135" y="49" text-anchor="middle" class="action">C</text><path class="edge" d="M60 75 L60 145" marker-end="url(#centipede-reduction-3-arrow)"/><text x="78" y="116" text-anchor="middle" class="action">Q</text><text x="60" y="176" text-anchor="middle" class="payoff">(2, 1)</text><text x="210" y="71" text-anchor="middle" class="payoff">(1, 4)</text></svg></div><figcaption>Solved continuation replaced by its equilibrium payoff. Remaining branches are possible choices, not the realized path.</figcaption></figure>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">4</div>
+<div class="step-body"><strong>Player 1’s first decision node</strong><div class="body-text"><p>Quit gives Player 1 $2$; Continue now gives $1$. Choose $Q$.</p>
+<div class="math-display">$$2>1\quad\Rightarrow\quad(2,1).$$</div><figure class="session3-diagram" id="centipede-reduction-4"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Centipede game with 0 remaining decision nodes"><svg viewBox="0 0 750 200" style="min-width:650px" role="img" aria-labelledby="centipede-reduction-4-title"><title id="centipede-reduction-4-title">Centipede game with 0 remaining decision nodes</title><defs><marker id="centipede-reduction-4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><text x="60" y="71" text-anchor="middle" class="payoff">(2, 1)</text></svg></div><figcaption>Solved continuation replaced by its equilibrium payoff. Remaining branches are possible choices, not the realized path.</figcaption></figure>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Complete equilibrium</strong><div class="body-text"><div class="math-display">$$\begin{gathered}\boxed{SPE=\{(QQ,QQ)\}}\\\downarrow\\\boxed{g=(2,1)}\end{gathered}$$</div><p>Each $QQ$ specifies Quit at both of that player’s decision nodes. All comparisons are strict, so the SPE is unique. A complete plan includes off-path decisions: only Player 1’s first $Q$ is actually played; all later nodes are off-path.</p>
+</div></div></div></div></div>
+<div class="example-box" id="ex1-q2"><div class="example-task">2) Discuss.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex1-q2-solution" aria-expanded="false" data-label="Correction — Q2" onclick="toggle(this,'ex1-q2-solution')"><span class="toggle-label">Show Correction — Q2</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex1-q2-solution"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Outcome</th><th>Payoffs</th><th>Sum</th></tr></thead><tbody><tr><td>First Q</td><td>$(2,1)$</td><td>$3$</td></tr><tr><td>Second Q</td><td>$(1,4)$</td><td>$5$</td></tr><tr><td>Third Q</td><td>$(4,3)$</td><td>$7$</td></tr><tr><td>Fourth Q</td><td>$(3,6)$</td><td>$9$</td></tr><tr><td>Continue until the end</td><td>$(6,5)$</td><td>$11$</td></tr></tbody></table></div>
+<div class="math-display">$$2+1=3&lt;11=6+5.$$</div><p>The sum of payoffs is minimal at the SPE. Each player chooses optimally given the continuation, but these individual incentives lead to a socially inefficient outcome. The equilibrium is not Pareto efficient: $(6,5)$ gives both players more than $(2,1)$.</p>
+</div></div>
+<div class="section-header subsection-target" data-subsection="Exercise 2" id="exercise-2"><span class="section-label example">Exercise 2</span><h2>Ultimatum game.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 2. — Ultimatum game. — Two players bargain over how to split 100 euros. Player 1 chooses $x\in\{0,25,50,75,100\}$ and offers $x$ to Player 2 (leaving $100-x$ for Player 1). If Player 2 accepts, the split is carried out. Otherwise, each player gets 0. Represent the game in extensive form, then in normal form. Find the subgame perfect equilibria (in mixed strategies) and the Nash equilibria in pure strategies.</p>
+</div></div>
+<div class="example-box" id="ex2-a"><button class="toggle-btn example-toggle" type="button" aria-controls="ex2-a-solution" aria-expanded="false" data-label="Correction — Part A · Extensive form" onclick="toggle(this,'ex2-a-solution')"><span class="toggle-label">Show Correction — Part A · Extensive form</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex2-a-solution"><figure class="session3-diagram" id="ultimatum-tree"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Ultimatum: five offer branches, five Player 2 nodes and ten terminal payoffs"><svg viewBox="0 0 1080 320" style="min-width:1000px" role="img" aria-labelledby="ultimatum-tree-title"><title id="ultimatum-tree-title">Ultimatum: five offer branches, five Player 2 nodes and ten terminal payoffs</title><circle class="decision-node" cx="540" cy="42" r="4.5"/><text x="540" y="28" text-anchor="middle" class="player">Player 1</text><path class="edge" d="M540 48 L100 150"/><text x="100" y="130" text-anchor="middle" class="action">0</text><circle class="decision-node" cx="100" cy="160" r="4.5"/><text x="100" y="146" text-anchor="middle" class="player">Player 2</text><path class="edge" d="M100 167 L35 260"/><path class="edge" d="M100 167 L165 260"/><text x="57" y="212" text-anchor="middle" class="action">A</text><text x="143" y="212" text-anchor="middle" class="action">R</text><text x="35" y="290" text-anchor="middle" class="payoff">(100, 0)</text><text x="165" y="290" text-anchor="middle" class="payoff">(0, 0)</text><path class="edge" d="M540 48 L320 150"/><text x="320" y="130" text-anchor="middle" class="action">25</text><circle class="decision-node" cx="320" cy="160" r="4.5"/><text x="320" y="146" text-anchor="middle" class="player">Player 2</text><path class="edge" d="M320 167 L255 260"/><path class="edge" d="M320 167 L385 260"/><text x="277" y="212" text-anchor="middle" class="action">A</text><text x="363" y="212" text-anchor="middle" class="action">R</text><text x="255" y="290" text-anchor="middle" class="payoff">(75, 25)</text><text x="385" y="290" text-anchor="middle" class="payoff">(0, 0)</text><path class="edge" d="M540 48 L540 150"/><text x="540" y="130" text-anchor="middle" class="action">50</text><circle class="decision-node" cx="540" cy="160" r="4.5"/><text x="540" y="146" text-anchor="middle" class="player">Player 2</text><path class="edge" d="M540 167 L475 260"/><path class="edge" d="M540 167 L605 260"/><text x="497" y="212" text-anchor="middle" class="action">A</text><text x="583" y="212" text-anchor="middle" class="action">R</text><text x="475" y="290" text-anchor="middle" class="payoff">(50, 50)</text><text x="605" y="290" text-anchor="middle" class="payoff">(0, 0)</text><path class="edge" d="M540 48 L760 150"/><text x="760" y="130" text-anchor="middle" class="action">75</text><circle class="decision-node" cx="760" cy="160" r="4.5"/><text x="760" y="146" text-anchor="middle" class="player">Player 2</text><path class="edge" d="M760 167 L695 260"/><path class="edge" d="M760 167 L825 260"/><text x="717" y="212" text-anchor="middle" class="action">A</text><text x="803" y="212" text-anchor="middle" class="action">R</text><text x="695" y="290" text-anchor="middle" class="payoff">(25, 75)</text><text x="825" y="290" text-anchor="middle" class="payoff">(0, 0)</text><path class="edge" d="M540 48 L980 150"/><text x="980" y="130" text-anchor="middle" class="action">100</text><circle class="decision-node" cx="980" cy="160" r="4.5"/><text x="980" y="146" text-anchor="middle" class="player">Player 2</text><path class="edge" d="M980 167 L915 260"/><path class="edge" d="M980 167 L1045 260"/><text x="937" y="212" text-anchor="middle" class="action">A</text><text x="1023" y="212" text-anchor="middle" class="action">R</text><text x="915" y="290" text-anchor="middle" class="payoff">(0, 100)</text><text x="1045" y="290" text-anchor="middle" class="payoff">(0, 0)</text></svg></div><figcaption>Scroll horizontally if needed to see the full tree. Player 2 observes the offer: the five decision nodes are separate. Payoffs: (Player 1, Player 2).</figcaption></figure>
+<p>Player 1 chooses an offer. Player 2 then observes that offer and chooses $A$ or $R$.</p>
+</div></div>
+<div class="example-box" id="ex2-b"><button class="toggle-btn example-toggle" type="button" aria-controls="ex2-b-solution" aria-expanded="false" data-label="Correction — Part B · Normal form" onclick="toggle(this,'ex2-b-solution')"><span class="toggle-label">Show Correction — Part B · Normal form</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex2-b-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Complete strategies</strong><div class="body-text"><div class="math-display">$$S_1=\{0,25,50,75,100\},\qquad S_2=\{A,R\}^{S_1}.$$</div>
+<div class="math-display">$$s_2:S_1\to\{A,R\},\qquad |S_1|=5,\quad |S_2|=2^5=32.$$</div><p>Player 2 chooses a complete response function: one instruction after each of the five offers, including offers that will not be reached.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Payoff functions</strong><div class="body-text"><div class="math-display">$$g_1(s_1,s_2)=\begin{cases}100-s_1,&amp;s_2(s_1)=A,\\0,&amp;\text{otherwise},\end{cases}$$</div>
+<div class="math-display">$$g_2(s_1,s_2)=\begin{cases}s_1,&amp;s_2(s_1)=A,\\0,&amp;\text{otherwise}.\end{cases}$$</div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The expression $1-s_1$ is a scaling typo: offers are in euros and the total is $100$, so Player 1 receives $100-s_1$. The strategy sets and payoff functions specify the complete normal form.</div></div></div></div></div></div>
+<div class="example-box" id="ex2-c"><button class="toggle-btn example-toggle" type="button" aria-controls="ex2-c-solution" aria-expanded="false" data-label="Correction — Part C · Mixed-strategy SPE" onclick="toggle(this,'ex2-c-solution')"><span class="toggle-label">Show Correction — Part C · Mixed-strategy SPE</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex2-c-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Solve every Player 2 subgame</strong><div class="body-text"><p>After $x>0$, accepting gives $x>0$ and rejecting gives $0$: accept. After $x=0$, both actions give $0$, so Player 2 may mix. Let $p$ be the probability of accepting zero:</p>
+<div class="math-display">$$\sigma_2^p(x)=\begin{cases}pA+(1-p)R,&amp;x=0,\\A,&amp;x>0,\end{cases}\qquad p\in[0,1].$$</div><p>Mixing occurs only at the zero-offer node because only there is Player 2 indifferent.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Player 1 anticipates these responses</strong><div class="body-text"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Offer</th><th>Expected payoff to Player 1</th></tr></thead><tbody><tr><td>$0$</td><td>$100p$</td></tr><tr><td>$25$</td><td>$75$</td></tr><tr><td>$50$</td><td>$50$</td></tr><tr><td>$75$</td><td>$25$</td></tr><tr><td>$100$</td><td>$0$</td></tr></tbody></table></div><p>Among positive offers, $25$ gives the highest payoff. Compare it with offering zero:</p>
+<div class="math-display">$$\begin{aligned}100p>75&amp;\iff p>\tfrac34 &amp;&amp;\Rightarrow 0,\\100p&lt;75&amp;\iff p&lt;\tfrac34 &amp;&amp;\Rightarrow 25,\\100p=75&amp;\iff p=\tfrac34 &amp;&amp;\Rightarrow\text{indifference}.\end{aligned}$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>The two families with a pure offer</strong><div class="body-text"><div class="math-display">$$\boxed{\{(0,\sigma_2^p):p\in[\tfrac34,1]\}\ \cup\ \{(25,\sigma_2^p):p\in[0,\tfrac34]\}.}$$</div><p>In both families, every positive offer is accepted. At $p=3/4$, either pure offer is optimal.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">4</div>
+<div class="step-body"><strong>Complete the mixed-strategy characterization</strong><div class="body-text"><div class="key-note amber"><strong>Mathematical clarification.</strong> At $p=3/4$, the two pure-offer families also allow Player 1 to mix. This additional family is needed when both players may use mixed strategies.</div>
+<div class="math-display">$$\boxed{\sigma_1^*=\begin{cases}0,&amp;p>\tfrac34,\\25,&amp;p&lt;\tfrac34,\\\lambda\,0+(1-\lambda)\,25,&amp;p=\tfrac34,\end{cases}\quad\lambda\in[0,1].}$$</div><p>Here $\lambda$ is the probability of offering zero, not an offer amount. Together with $\sigma_2^p(\cdot)$, these are all SPE. Every action in the proposer’s support maximizes her payoff, and the responder is optimal after every offer.</p>
+</div></div></div></div></div>
+<div class="example-box" id="ex2-d"><button class="toggle-btn example-toggle" type="button" aria-controls="ex2-d-solution" aria-expanded="false" data-label="Correction — Part D · Pure Nash equilibria" onclick="toggle(this,'ex2-d-solution')"><span class="toggle-label">Show Correction — Part D · Pure Nash equilibria</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex2-d-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Zero is offered and accepted</strong><div class="body-text"><div class="math-display">$$\boxed{\mathcal N_1=\{(0,s_2):s_2(0)=A\}.}$$</div><p>Player 1 receives $100$, the largest possible payoff. Player 2 receives $0$ whether accepting or rejecting zero. No profitable deviation exists. Every off-path response may be arbitrary.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Zero is offered and rejected</strong><div class="body-text"><div class="math-display">$$\boxed{\mathcal N_2=\{(0,s_2):s_2(x)=R\text{ for every }x\in S_1,\ x&lt;100\}.}$$</div><p>Both players receive $0$. If any offer below $100$ were accepted, Player 1 could obtain a positive payoff by deviating to it. All such offers must therefore be rejected. At $100$, either response leaves Player 1 with $0$. Player 2 is indifferent at the actual zero offer.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>A positive amount is offered</strong><div class="body-text"><div class="math-display">$$\boxed{\mathcal N_3=\{(x,s_2):x\in S_1,\ x>0,\ s_2(x)=A,\ s_2(x^{\prime})=R\ \forall x^{\prime}&lt;x\}.}$$</div><p>Player 2 strictly prefers accepting the actual positive offer. Any lower accepted offer would let Player 1 keep more money, so all lower offers must be rejected. Higher offers either give Player 1 less or are rejected; neither is profitable. Their responses may be arbitrary.</p>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> Rejection of lower offers alone is insufficient. The third family must also require $s_2(x)=A$ at the actual positive offer.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Union of the three families</strong><div class="body-text"><div class="math-display">$$\boxed{NE_{\mathrm{pure}}=\mathcal N_1\cup\mathcal N_2\cup\mathcal N_3.}$$</div><p>Nash equilibrium checks deviations from the complete profile. It can allow non-optimal responses after offers that are not made. SPE also requires optimal behavior in each of those off-path subgames. This pure NE classification is separate from the mixed SPE classification above.</p>
+</div></div></div></div></div>
+<div class="section-header subsection-target" data-subsection="Exercise 3" id="exercise-3"><span class="section-label example">Exercise 3</span><h2>The “rotten kid”.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 3. — The “rotten kid”. — A young adult can choose an action $a\in\mathbb R$ that affects both her own income $c(a)$ and her parents’ income $p(a)$. We know that $\forall a\in\mathbb R,\ c(a)&lt;p(a)$, and also that the function $(c+p)()$ has a maximum. After the young adult has chosen her action, the parents can decide to transfer to her any amount of money they choose. The young adult cares only about her total income. The parents care only about the minimum of their own income and their child’s income.</p>
+</div></div>
+<div class="example-box" id="ex3-q1"><div class="example-task">1) Model this situation as a game in extensive form.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex3-q1-solution" aria-expanded="false" data-label="Correction — Q1" onclick="toggle(this,'ex3-q1-solution')"><span class="toggle-label">Show Correction — Q1</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex3-q1-solution"><figure class="session3-diagram" id="rotten-kid-tree"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Child chooses a real action; parents choose a nonnegative transfer in two stacked continuous-action fans"><svg viewBox="0 0 620 475" style="min-width:570px" role="img" aria-labelledby="rotten-kid-tree-title"><title id="rotten-kid-tree-title">Child chooses a real action; parents choose a nonnegative transfer in two stacked continuous-action fans</title><path class="fan" d="M310 55 L190 185 Q310 255 430 185 Z"/><path class="fan" d="M310 220 L190 350 Q310 420 430 350 Z"/><circle class="decision-node" cx="310" cy="55" r="4.5"/><text x="310" y="41" text-anchor="middle" class="player">Child</text><circle class="decision-node" cx="310" cy="220" r="4.5"/><text x="310" y="206" text-anchor="middle" class="player">Parents</text><text x="310" y="140" text-anchor="middle" class="action">a ∈ ℝ</text><text x="310" y="310" text-anchor="middle" class="action">t ∈ ℝ₊</text><text x="310" y="445" text-anchor="middle" class="payoff">(c(a) + t, min{c(a) + t, p(a) − t})</text></svg></div><figcaption>Each fan represents infinitely many actions. The Parents node is representative: there is a distinct Parents decision node after every possible a.</figcaption></figure>
+<div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Complete strategies</strong><div class="body-text"><div class="math-display">$$S_{\mathrm{Child}}=\mathbb R,\qquad S_{\mathrm{Parents}}=\{t:\mathbb R\to\mathbb R_+\}.$$</div><p>The child chooses one action. The parents specify a nonnegative transfer after every possible action.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Payoffs after action and transfer</strong><div class="body-text"><div class="math-display">$$u_C(a,t)=c(a)+t,\qquad u_P(a,t)=\min\{c(a)+t,p(a)-t\}.$$</div><p>In these payoff formulas, $t$ is the realized transfer; under a complete response plan it is $t(a)$.</p>
+</div></div></div></div></div>
+<div class="example-box" id="ex3-q2"><div class="example-task">2) Find the subgame perfect equilibria. Discuss.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex3-q2-solution" aria-expanded="false" data-label="Correction — Q2" onclick="toggle(this,'ex3-q2-solution')"><span class="toggle-label">Show Correction — Q2</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex3-q2-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Parents’ problem after a fixed action</strong><div class="body-text"><div class="math-display">$$\max_{t\geq0}\min\{c(a)+t,p(a)-t\}.$$</div><p>The first expression is the child’s final income; the second is the parents’ remaining income. The parents maximize the smaller of the two.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Find where the two incomes are equal</strong><div class="body-text"><div class="math-display">$$c(a)+t=p(a)-t\iff 2t=p(a)-c(a)$$</div>
+<div class="math-display">$$\boxed{t^*(a)=\frac{p(a)-c(a)}2>0.}$$</div><p>The strict inequality follows from $c(a)&lt;p(a)$.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Verify this is the unique optimal transfer</strong><div class="body-text"><div class="math-display">$$\min\{c(a)+t,p(a)-t\}=\begin{cases}c(a)+t,&amp;t&lt;\dfrac{p(a)-c(a)}2,\\p(a)-t,&amp;t>\dfrac{p(a)-c(a)}2.\end{cases}$$</div><p>At equality, both expressions agree. The minimum first increases with $t$, then decreases. Its unique maximum is at the intersection.</p>
+<figure class="session3-diagram" id="parents-payoff-graph"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Symbolic increasing and decreasing income lines; the lower envelope is maximized at their intersection"><svg viewBox="0 0 620 320" style="min-width:560px" role="img" aria-labelledby="parents-payoff-graph-title"><title id="parents-payoff-graph-title">Symbolic increasing and decreasing income lines; the lower envelope is maximized at their intersection</title><path class="edge" d="M65 270 L540 270"/><path class="edge" d="M65 270 L65 30"/><text x="550" y="275" text-anchor="middle" class="action">t</text><text x="65" y="20" text-anchor="middle" class="player">Payoff</text><path class="graph-up" d="M70 230L490 40"/><path class="graph-down" d="M70 40L490 230"/><path class="graph-envelope" d="M70 230L280 135L490 230"/><path class="edge" stroke-dasharray="5 5" d="M280 135V270"/><circle class="decision-node" cx="280" cy="135" r="5"/><text x="280" y="294" text-anchor="middle" class="">t*(a) = [p(a) − c(a)] / 2</text><text x="490" y="32" text-anchor="end" class="">c(a) + t</text><text x="490" y="255" text-anchor="end" class="">p(a) − t</text><text x="330" y="20" text-anchor="middle" class="">Maximum of the minimum</text></svg></div><figcaption>Additional explanation — schematic graph for fixed a. The thick lower envelope is min{c(a)+t, p(a)−t}; only its shape is illustrated, with no numerical income values.</figcaption></figure>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The transfer constraint is $t\geq0$, rather than $t\in\mathbb R$. The optimum is unchanged because $p(a)>c(a)$.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">4</div>
+<div class="step-body"><strong>Move backward to the child’s decision</strong><div class="body-text"><div class="math-display">$$\max_a[c(a)+t^*(a)]=\max_a\left[c(a)+\frac{p(a)-c(a)}2\right].$$</div>
+<div class="math-display">$$c(a)+\frac{p(a)-c(a)}2=\frac{2c(a)+p(a)-c(a)}2=\frac{c(a)+p(a)}2.$$</div><p>Multiplying by the positive constant $1/2$ does not change the maximizers:</p>
+<div class="math-display">$$a^*\in\arg\max_{a\in\mathbb R}[c(a)+p(a)].$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Complete equilibrium and interpretation</strong><div class="body-text"><div class="math-display">$$\boxed{\begin{aligned}a^*&amp;\in\arg\max_{a\in\mathbb R}[c(a)+p(a)],\\t^*(a)&amp;=\frac{p(a)-c(a)}2\quad\forall a\in\mathbb R.\end{aligned}}$$</div><p>These are the pure SPE. The parents’ plan must prescribe this transfer at every action, including off-path actions.</p>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The parents’ response is unique for each $a$. The entire SPE is unique only if $c+p$ has a unique maximizer; existence of a maximum alone does not imply uniqueness. If there are several maximizers, each supports a pure SPE. Allowing randomization, the child can also assign probability one to these maximizing actions.</div><p>The child’s final income equals half of total family income. Although she cares only about her own income, anticipating the transfer makes her maximize $c(a)+p(a)$. The transfer aligns her incentives with total family income.</p>
+</div></div></div></div></div>
+<div class="section-header subsection-target" data-subsection="Exercise 4" id="exercise-4"><span class="section-label example">Exercise 4</span><h2>Commitment value.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 4. — Commitment value. —</p>
+<p>1) Country 1’s army must decide whether to attack country 2’s army which is occupying an island between the two countries. In the event of an attack, country 2 may either fight or retreat over a bridge to its mainland. Each army prefers to occupy the island than not to occupy it; a fight is the worst outcome for both armies.</p>
+</div></div>
+<div class="example-box" id="ex4-q1a"><div class="example-task">(a) Model this situation as an extensive form game.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex4-q1a-solution" aria-expanded="false" data-label="Correction — Q1(a)" onclick="toggle(this,'ex4-q1a-solution')"><span class="toggle-label">Show Correction — Q1(a)</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex4-q1a-solution"><p>Use $A$ for Attack, $N$ for Not attack, $F$ for Fight and $R$ for Retreat. Payoffs $1$, $0$, $-1$ represent occupation, no occupation and a fight, respectively.</p>
+<figure class="session3-diagram" id="commitment-basic-tree"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Country 1 attacks or does not attack; Country 2 fights or retreats after attack"><svg viewBox="0 0 620 315" style="min-width:600px" role="img" aria-labelledby="commitment-basic-tree-title"><title id="commitment-basic-tree-title">Country 1 attacks or does not attack; Country 2 fights or retreats after attack</title><circle class="decision-node" cx="310" cy="45" r="4.5"/><text x="310" y="31" text-anchor="middle" class="player">Player 1</text><path class="edge" d="M310 50 L160 150"/><path class="edge" d="M310 50 L460 150"/><text x="205" y="94" text-anchor="middle" class="action">Attack (A)</text><text x="425" y="94" text-anchor="middle" class="action">Not attack (N)</text><circle class="decision-node" cx="160" cy="150" r="4.5"/><text x="160" y="136" text-anchor="middle" class="player">Player 2</text><text x="460" y="176" text-anchor="middle" class="payoff">(0, 1)</text><path class="edge" d="M160 158 L65 260"/><path class="edge" d="M160 158 L255 260"/><text x="91" y="210" text-anchor="middle" class="action">Fight (F)</text><text x="229" y="210" text-anchor="middle" class="action">Retreat (R)</text><text x="65" y="284" text-anchor="middle" class="payoff">(−1, −1)</text><text x="255" y="284" text-anchor="middle" class="payoff">(1, 0)</text></svg></div><figcaption>Payoffs: (Country 1, Country 2). Occupation is best, absence is next, and fighting is worst.</figcaption></figure>
+</div></div>
+<div class="example-box" id="ex4-q1b"><div class="example-task">(b) Find a Nash equilibrium that is not subgame perfect.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex4-q1b-solution" aria-expanded="false" data-label="Correction — Q1(b)" onclick="toggle(this,'ex4-q1b-solution')"><span class="toggle-label">Show Correction — Q1(b)</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex4-q1b-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Check deviations in the full game</strong><div class="body-text"><p>Consider $(N,F)$. With the opponent’s strategy fixed:</p>
+<div class="math-display">$$u_1(N,F)=0\geq-1=u_1(A,F),$$</div>
+<div class="math-display">$$u_2(N,F)=1=u_2(N,R).$$</div><p>Player 1 cannot gain by attacking. Player 2’s node is off-path, so changing her instruction does not change the outcome.</p>
+<div class="math-display">$$\boxed{(N,F)\in NE.}$$</div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The second payoff comparison uses $u_2$ on both sides. Writing $u_1(N,R)$ on the right is a subscript typo.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Check the subgame after Attack</strong><div class="body-text"><div class="math-display">$$u_2(F)=-1&lt;0=u_2(R).$$</div><p>Conditional on reaching this node, Player 2 prefers Retreat. Fight is therefore a non-credible threat.</p>
+<div class="math-display">$$\boxed{(N,F)\notin SPE.}$$</div><p>The full-game check holds Player 1 at $N$. The subgame check instead evaluates optimal behavior after $A$ has occurred.</p>
+</div></div></div></div></div>
+<div class="example-box" id="ex4-q1c"><div class="example-task">(c) Find the only subgame perfect equilibrium. Compare this subgame perfect equilibrium with the Nash equilibrium of question 1)(b).</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex4-q1c-solution" aria-expanded="false" data-label="Correction — Q1(c)" onclick="toggle(this,'ex4-q1c-solution')"><span class="toggle-label">Show Correction — Q1(c)</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex4-q1c-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Backward induction</strong><div class="body-text"><p>After $A$, Player 2 chooses $R$ because $0>-1$. Anticipating Retreat, Player 1 chooses $A$ because $1>0$. Both comparisons are strict:</p>
+<div class="math-display">$$\begin{gathered}\boxed{SPE=\{(A,R)\}}\\\downarrow\\\boxed{g=(1,0)}\end{gathered}$$</div></div></div></div>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th></th><th>NE from Q1(b)</th><th>SPE</th></tr></thead><tbody><tr><td>Strategy profile</td><td>$(N,F)$</td><td>$(A,R)$</td></tr><tr><td>Player 1 payoff</td><td>$0$</td><td>$1$</td></tr><tr><td>Player 2 payoff</td><td>$1$</td><td>$0$</td></tr><tr><td>Threat</td><td>Non-credible</td><td>No non-credible threat</td></tr></tbody></table></div><p>Subgame perfection prevents Player 2 from deterring an attack through a threat she would not carry out. Player 1 gains and Player 2 loses relative to $(N,F)$.</p>
+</div></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>2) Assume now that army 2 has the possibility of burning the bridge to its mainland (at no cost) before country 1’s move. By doing so, army 2 would not be able to retreat if army 1 attacked.</p>
+</div></div>
+<div class="example-box" id="ex4-q2a"><div class="example-task">(a) Model this modified situation as an extensive form game.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex4-q2a-solution" aria-expanded="false" data-label="Correction — Q2(a)" onclick="toggle(this,'ex4-q2a-solution')"><span class="toggle-label">Show Correction — Q2(a)</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex4-q2a-solution"><p>Let $K$ denote Keeping and $B$ Burning. Country 2 moves first. After Burning, an attack necessarily leads to a fight: there is no further choice.</p>
+<figure class="session3-diagram" id="commitment-burning-tree"><div class="session3-tree-scroll" tabindex="0" role="region" aria-label="Player 2 keeps or burns the bridge; only Keeping followed by Attack leads to a Fight or Retreat decision"><svg viewBox="0 0 940 450" style="min-width:900px" role="img" aria-labelledby="commitment-burning-tree-title"><title id="commitment-burning-tree-title">Player 2 keeps or burns the bridge; only Keeping followed by Attack leads to a Fight or Retreat decision</title><circle class="decision-node" cx="470" cy="45" r="4.5"/><text x="470" y="31" text-anchor="middle" class="player">Player 2</text><path class="edge" d="M470 52 L240 155"/><path class="edge" d="M470 52 L700 155"/><text x="320" y="95" text-anchor="middle" class="action">Keeping (K)</text><text x="620" y="95" text-anchor="middle" class="action">Burning (B)</text><circle class="decision-node" cx="240" cy="155" r="4.5"/><text x="240" y="141" text-anchor="middle" class="player">Player 1</text><circle class="decision-node" cx="700" cy="155" r="4.5"/><text x="700" y="141" text-anchor="middle" class="player">Player 1</text><path class="edge" d="M240 163 L120 270"/><text x="180.0" y="212" text-anchor="middle" class="action">Attack (A)</text><path class="edge" d="M240 163 L360 270"/><text x="300.0" y="212" text-anchor="middle" class="action">Not attack (N)</text><path class="edge" d="M700 163 L580 270"/><text x="640.0" y="212" text-anchor="middle" class="action">Attack (A)</text><path class="edge" d="M700 163 L820 270"/><text x="760.0" y="212" text-anchor="middle" class="action">Not attack (N)</text><circle class="decision-node" cx="120" cy="270" r="4.5"/><text x="120" y="256" text-anchor="middle" class="player">Player 2</text><text x="360" y="298" text-anchor="middle" class="payoff">(0, 1)</text><text x="580" y="298" text-anchor="middle" class="payoff">(−1, −1)</text><text x="820" y="298" text-anchor="middle" class="payoff">(0, 1)</text><path class="edge" d="M120 278 L50 385"/><path class="edge" d="M120 278 L215 385"/><text x="62" y="335" text-anchor="middle" class="action">Fight (F)</text><text x="199" y="335" text-anchor="middle" class="action">Retreat (R)</text><text x="50" y="415" text-anchor="middle" class="payoff">(−1, −1)</text><text x="215" y="415" text-anchor="middle" class="payoff">(1, 0)</text></svg></div><figcaption>Scroll horizontally if needed to see the full tree. After Burning followed by Attack, the game ends immediately. There is no further decision node and no Retreat option. Payoffs remain in (Player 1, Player 2) order.</figcaption></figure>
+</div></div>
+<div class="example-box" id="ex4-q2b"><div class="example-task">(b) Show that army 2 can increase its subgame perfect equilibrium payoff in this new game.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex4-q2b-solution" aria-expanded="false" data-label="Correction — Q2(b)" onclick="toggle(this,'ex4-q2b-solution')"><span class="toggle-label">Show Correction — Q2(b)</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex4-q2b-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>After (K,A)</strong><div class="body-text"><p>Player 2 chooses Retreat: $0>-1$.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Player 1 after Keeping</strong><div class="body-text"><div class="math-display">$$u_1(A)=1>0=u_1(N).$$</div><p>Anticipating Retreat, Player 1 chooses Attack.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Player 1 after Burning</strong><div class="body-text"><div class="math-display">$$u_1(A)=-1&lt;0=u_1(N).$$</div><p>Player 1 chooses Not attack. Her complete strategy is $AN$: first the response after Keeping, then the response after Burning.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">4</div>
+<div class="step-body"><strong>Player 2’s initial choice</strong><div class="body-text"><p>Keeping leads to Attack then Retreat, giving Player 2 $0$. Burning leads to Not attack, giving Player 2 $1$. Since $1>0$, Player 2 chooses Burning.</p>
+<p>Her complete strategy is $BR$: burn initially, and retreat after the off-path history $(K,A)$. The second instruction must remain in the plan because SPE requires optimal behavior in that subgame.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Complete SPE and realized path</strong><div class="body-text"><div class="math-display">$$\begin{gathered}\boxed{SPE=\{(AN,BR)\}}\\\downarrow\\\boxed{g=(0,1)}\end{gathered}$$</div>
+<div class="math-display">$$\text{Realized path: }B\longrightarrow N.$$</div>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Game</th><th>SPE</th><th>Payoffs</th></tr></thead><tbody><tr><td>Without commitment</td><td>$(A,R)$</td><td>$(1,0)$</td></tr><tr><td>With commitment</td><td>$(AN,BR)$</td><td>$(0,1)$</td></tr></tbody></table></div>
+<div class="math-display">$$u_2^{SPE}:\quad0\longrightarrow1.$$</div></div></div></div></div></div>
+<div class="example-box" id="ex4-q3"><div class="example-task">3) What general principle does this game illustrate about the first mover advantage?</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex4-q3-solution" aria-expanded="false" data-label="Correction — Q3" onclick="toggle(this,'ex4-q3-solution')"><span class="toggle-label">Show Correction — Q3</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex4-q3-solution"><p>The preliminary move gives Player 2 a commitment device: burning eliminates the option to retreat. Without commitment, Fight is non-credible because Retreat is preferable after an attack. After Burning, Retreat is unavailable, so an attack necessarily causes a fight. Player 1 anticipates this and does not attack.</p>
+<p>Commitment restores the outcome previously supported by a non-credible threat as an SPE outcome. The advantage comes from committing before the opponent acts. It does not show that moving first is always beneficial.</p>
+</div></div><nav aria-label="Page navigation" class="session3-page-nav"><a class="sidebar-sublink" href="exercise-session-2.html">← Exercise Session 2</a><a class="sidebar-sublink" href="dynamic-equilibria.html">Chapter 2 — Course</a><a class="sidebar-sublink" href="#exercise-1">Back to Exercise 1 ↑</a></nav></div><!-- end main-content -->
+</div><!-- end main-wrap -->
+<script>
+let pendingTypeset = Promise.resolve();
+function typesetSolution(box) {
+  if (!window.MathJax || !MathJax.startup || !MathJax.startup.promise) return;
+  pendingTypeset = pendingTypeset
+    .then(() => MathJax.startup.promise)
+    .then(() => MathJax.typesetPromise([box]))
+    .catch(console.error);
+}
+function toggleSidebar() {
+  const open = document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('main-wrap').classList.toggle('expanded', !open);
+  document.querySelector('.topbar-toggle').setAttribute('aria-expanded', String(open));
+}
+function toggle(btn, id) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  const open = !box.classList.contains('open');
+  box.classList.toggle('open', open);
+  btn.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.querySelector('.toggle-label').textContent = (open ? 'Hide ' : 'Show ') + btn.dataset.label;
+  if (open) typesetSolution(box);
+}
+function revealCourseAnchor() {
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+  if (id === 'mixed-dom-example') id = 'mixed-iesds-example';
+  const target = document.getElementById(id);
+  if (!target) return;
+  let box = target;
+  while (box) {
+    if (box.classList.contains('collapsible') && !box.classList.contains('open')) {
+      const button = Array.from(document.querySelectorAll('.toggle-btn')).find(btn => btn.getAttribute('aria-controls') === box.id);
+      if (button) toggle(button, box.id);
+    }
+    box = box.parentElement;
+  }
+  target.scrollIntoView({ block: 'start' });
+}
+function initCourseUi() {
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    const match = (btn.getAttribute('onclick') || '').match(/toggle\(this,\s*['"]([^'"]+)['"]\)/);
+    if (!match) return;
+    btn.type = 'button';
+    btn.setAttribute('aria-controls', match[1]);
+    btn.setAttribute('aria-expanded', 'false');
+    if (!btn.querySelector('.toggle-label')) {
+      const label = btn.textContent.replace(/[▶►▼]/g, '').trim().replace(/^Show\s+/, '');
+      btn.dataset.label = label;
+      btn.textContent = '';
+      const text = document.createElement('span');
+      text.className = 'toggle-label';
+      text.textContent = 'Show ' + label;
+      const arrow = document.createElement('span');
+      arrow.className = 'arrow';
+      arrow.textContent = '▼';
+      arrow.setAttribute('aria-hidden', 'true');
+      btn.append(text, ' ', arrow);
+    }
+  });
+  if (window.matchMedia('(max-width:900px)').matches) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('main-wrap').classList.add('expanded');
+  }
+  const menu = document.querySelector('.topbar-toggle');
+  menu.setAttribute('aria-controls', 'sidebar');
+  menu.setAttribute('aria-expanded', String(document.getElementById('sidebar').classList.contains('open')));
+  menu.setAttribute('aria-label', 'Toggle course menu');
+  document.querySelector('.sidebar-close').setAttribute('aria-label', 'Close course menu');
+  revealCourseAnchor();
+  window.addEventListener('hashchange', revealCourseAnchor);
+  window.addEventListener('load', () => {
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+      MathJax.startup.promise.then(() => pendingTypeset).then(revealCourseAnchor).catch(console.error);
+    } else {
+      revealCourseAnchor();
+    }
+  }, { once: true });
+}
+
+/* ── CHAPTER PROGRESS BAR LOGIC ── */
+function initChapterProgress(){
+  const container = document.getElementById('chapterProgressBar');
+  if(!container) return;
+
+  const subsections = Array.from(document.querySelectorAll('.subsection-target'));
+  const revHeader = document.getElementById('sec-revision');
+  if(subsections.length === 0) return;
+
+  container.innerHTML = '';
+  const segments = subsections.map((sec, idx) => {
+    const seg = document.createElement('div');
+    seg.className = 'progress-segment' + (idx === 0 ? ' active' : '');
+    seg.setAttribute('role', 'button');
+    seg.setAttribute('tabindex', '0');
+    seg.setAttribute('aria-label', `${sec.dataset.subsection}: ${sec.querySelector('h2').textContent}`);
+    const jump = () => { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    seg.addEventListener('click', jump);
+    seg.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(); } });
+    container.appendChild(seg);
+    return seg;
+  });
+
+  function updateProgress(){
+    const scrollY = window.scrollY || window.pageYOffset;
+    const windowH = window.innerHeight;
+    const totalH = document.documentElement.scrollHeight;
+    const isAtBottom = (windowH + scrollY) >= (totalH - 60);
+
+    let inRevision = false;
+    if(revHeader){
+      const r = revHeader.getBoundingClientRect();
+      if(r.top <= 140) inRevision = true;
+    }
+
+    if(isAtBottom || inRevision){
+      segments.forEach(seg => { seg.className = 'progress-segment completed'; });
+      return;
+    }
+
+    let activeIdx = 0;
+    for(let i = 0; i < subsections.length; i++){
+      const rect = subsections[i].getBoundingClientRect();
+      if(rect.top <= 140){
+        activeIdx = i;
+      }
+    }
+
+    segments.forEach((seg, idx) => {
+      if(idx < activeIdx){
+        seg.className = 'progress-segment completed';
+      } else if(idx === activeIdx){
+        seg.className = 'progress-segment active';
+      } else {
+        seg.className = 'progress-segment';
+      }
+    });
+  }
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', () => { initCourseUi(); initChapterProgress(); });
+} else {
+  initCourseUi();
+  initChapterProgress();
+}
+</script>
+</body>
+</html>
