@@ -19,3 +19,29 @@
 .course-correction .answer-part-title:first-child { margin-top:0; }
 
 .course-correction .answer-part-title { color:var(--blue-bright,#60a5fa); border-color:var(--blue-border,rgba(96,165,250,.3)); }
+
+/* Pale content panels only for the newly completed corrections. */
+.course-correction > .solution.reconstructed-correction {
+  --text:#172e54; --text-2:#172e54; --text-3:#334e73;
+  --blue-bright:#1e40af; --blue-border:#bfdbfe; --border:#bfdbfe;
+  --cyan-bright:#155e75; --example:#1e40af;
+  background:#eff6ff; color:#172e54; border:1px solid #bfdbfe;
+  border-radius:var(--radius);
+}
+.reconstructed-correction :is(p,li,strong,b,h3,h4,h5,.answer-part-title,figcaption) { color:#172e54; }
+.reconstructed-correction .answer-part-title { border-color:#bfdbfe; }
+.reconstructed-correction .math-display { background:#e2edfc; color:#172e54; border-color:#bfdbfe; }
+.reconstructed-correction mjx-container { color:#172e54; }
+.reconstructed-correction .summary-table :is(th,td) { color:#172e54; border-color:#bfdbfe; }
+.reconstructed-correction .summary-table th { background:#dbeafe; }
+.reconstructed-correction .summary-table td { background:transparent; }
+.reconstructed-correction a { color:#1e40af; }
+.reconstructed-correction a:hover { color:#172e54; }
+.reconstructed-correction .course-figure { background:#e2edfc; border-color:#bfdbfe; }
+.reconstructed-correction .course-figure svg text { fill:#172e54; }
+.reconstructed-correction .course-figure svg path { stroke:#475f82; }
+.reconstructed-correction .course-figure svg circle { fill:#1e40af; }
+.reconstructed-correction .course-figure svg .value-curve { stroke:#1d4ed8; stroke-width:3; }
+.reconstructed-correction .course-figure svg .value-guide { stroke:#64748b; stroke-dasharray:4 5; }
+#information-value-graph { max-width:660px; margin-inline:auto; }
+#information-value-graph svg { min-width:480px; }
