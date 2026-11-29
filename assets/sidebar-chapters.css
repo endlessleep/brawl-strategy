@@ -1,0 +1,17 @@
+/* Only course/example links fold; exercise sessions are siblings of details. */
+.sidebar-chapter { flex-shrink: 0; }
+.sidebar-chapter-fold > summary.sidebar-group-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+.sidebar-chapter-fold > summary::-webkit-details-marker { display: none; }
+.sidebar-chapter-fold > summary::marker { content: ""; }
+.sidebar-chapter-fold > summary:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.chapter-chevron { flex: 0 0 auto; font-size: .75em; line-height: inherit; }
+.chapter-open { display: none; }
+.sidebar-chapter-fold[open] > summary .chapter-open { display: inline; }
+.sidebar-chapter-fold[open] > summary .chapter-closed { display: none; }
