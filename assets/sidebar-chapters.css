@@ -15,3 +15,8 @@
 .chapter-open { display: none; }
 .sidebar-chapter-fold[open] > summary .chapter-open { display: inline; }
 .sidebar-chapter-fold[open] > summary .chapter-closed { display: none; }
+
+/* Navigation categories retain their colors in the active and hover states. */
+.sidebar-nav .sidebar-sublink:is([href="dynamic-examples.html"],[href="dynamic-time-examples.html"],[href="repeated-games-examples.html"],[href="imperfect-information-examples.html"]) { color: #c084fc; }
+.sidebar-nav .sidebar-sublink[href^="exercise-session-"],
+.sidebar-nav .sidebar-sublink[aria-disabled="true"] { color: #fb7185; }

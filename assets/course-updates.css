@@ -1,0 +1,21 @@
+/* Scoped to the new worked corrections and illustrations. */
+.course-correction > summary.toggle-btn { color:var(--blue-bright,#60a5fa); border-color:var(--blue-border,rgba(96,165,250,.3)); background:var(--blue-muted,rgba(96,165,250,.08)); }
+.course-correction > summary.toggle-btn:hover { background:rgba(96,165,250,.16); }
+.course-correction > .solution { border-color:var(--blue-border,rgba(96,165,250,.3)); }
+.course-figure { margin:20px 0; padding:16px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,.015); }
+.course-figure-scroll { overflow-x:auto; max-width:100%; }
+.course-figure svg { display:block; width:100%; min-width:600px; max-width:900px; height:auto; margin:auto; font:16px var(--font,sans-serif); }
+.course-figure svg path { stroke:#75869c; stroke-width:1.5; fill:none; }
+.course-figure svg circle { fill:#cbd5e1; }
+.course-figure svg text { fill:#cbd5e1; }
+.course-figure svg .signal-one { fill:#67e8f9; }
+.course-figure svg .signal-two { fill:#c084fc; }
+.course-figure figcaption { margin-top:12px; color:var(--text-3); font-size:.8rem; line-height:1.6; }
+.strategy-instructions { display:grid; gap:10px; margin:16px 0; }
+.instruction-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.instruction-row strong { min-width:75px; }
+.instruction-row span { display:inline-block; padding:5px 8px; border:1px solid var(--blue-border,rgba(96,165,250,.3)); border-radius:6px; color:var(--blue-bright,#60a5fa); font-size:.78rem; }
+.course-correction .answer-part-title { margin-top:22px; }
+.course-correction .answer-part-title:first-child { margin-top:0; }
+
+.course-correction .answer-part-title { color:var(--blue-bright,#60a5fa); border-color:var(--blue-border,rgba(96,165,250,.3)); }
