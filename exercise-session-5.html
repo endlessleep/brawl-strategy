@@ -1,0 +1,428 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Exercise Session 5: Bayesian Cournot with uncertain costs and the negative value of information. Questions and detailed corrections."><title>GAMETHEORY — Exercise Session 5 · Games with Imperfect Information</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root {
+  --sidebar-bg: #070d18;
+  --sidebar-width: 280px;
+  --bg: #090e17;
+  --bg-card: #0f1726;
+  --bg-deep: #060a10;
+
+  /* ── THEORY IDENTITY (CYAN / BLUE) ── */
+  --cyan: #06b6d4;
+  --cyan-bright: #38bdf8;
+  --cyan-muted: rgba(6,182,212,0.1);
+  --cyan-border: rgba(6,182,212,0.3);
+  --cyan-gradient: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+  --blue-bright: #60a5fa;
+  --blue-muted: rgba(59,130,246,0.1);
+  --blue-border: rgba(59,130,246,0.3);
+  --purple-bright: #c084fc;
+  --purple-muted: rgba(168,85,247,0.1);
+  --purple-border: rgba(168,85,247,0.3);
+  --amber-bright: #fbbf24;
+  --amber-muted: rgba(245,158,11,0.08);
+  --amber-border: rgba(245,158,11,0.3);
+  --green-bright: #34d399;
+  --green-muted: rgba(16,185,129,0.1);
+  --green-border: rgba(16,185,129,0.3);
+
+  /* ── EXAMPLES / EXERCISES IDENTITY (RED / CORAL) ── */
+  --example: #fb7185;
+  --example-muted: rgba(251,113,133,0.08);
+  --example-border: rgba(251,113,133,0.35);
+  --example-deep: rgba(251,113,133,0.15);
+
+  --text: #f8fafc;
+  --text-2: #cbd5e1;
+  --text-3: #94a3b8;
+  --text-muted: #64748b;
+  --border: rgba(255,255,255,0.07);
+  --radius: 10px;
+  --radius-lg: 16px;
+  --font: 'Outfit', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:var(--font); background:var(--bg); color:var(--text); display:flex; min-height:100vh; -webkit-font-smoothing:antialiased; }
+
+/* ── SIDEBAR ── */
+.sidebar { width:var(--sidebar-width); background:var(--sidebar-bg); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:200; transition:transform .3s ease; overflow:hidden; }
+.sidebar:not(.open) { transform:translateX(-100%); }
+.sidebar-brand { padding:22px 20px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand h1 { font-size:1.25rem; font-weight:800; letter-spacing:1px; }
+.sidebar-brand h1 span { color:var(--cyan); }
+.sidebar-close { background:none; border:none; color:var(--text-3); font-size:1.4rem; cursor:pointer; }
+.sidebar-close:hover { color:var(--cyan); }
+.sidebar-nav { flex:1; overflow-y:auto; padding:12px 0; }
+.sidebar-group { display:flex; flex-direction:column; gap:2px; margin-top:6px; }
+.sidebar-group-title { padding:10px 22px 4px; font-size:0.82rem; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-3); }
+.sidebar-sublink { display:flex; align-items:center; gap:10px; padding:9px 22px 9px 36px; color:var(--text-3); text-decoration:none; font-size:0.85rem; font-weight:600; transition:all .2s; border-left:3px solid transparent; }
+.sidebar-sublink:hover { color:var(--text); background:rgba(255,255,255,0.04); }
+.sidebar-sublink.active { color:var(--cyan-bright); border-left-color:var(--cyan); background:var(--cyan-muted); }
+.sidebar-nav { display:flex; flex-direction:column; }
+.sidebar-nav > .sidebar-group, .sidebar-exercises { flex-shrink:0; }
+.sidebar-exercises { margin-top:auto; padding-top:20px; }
+.sidebar-exercises .sidebar-group-title { border-top:1px solid var(--border); padding-top:18px; }
+.sidebar-footer { padding:14px 16px; border-top:1px solid var(--border); }
+.sidebar-user { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; }
+.user-avatar { width: 44px; height: 44px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; }
+.user-dot { width:8px; height:8px; background:var(--cyan); border-radius:50%; border:2px solid var(--sidebar-bg); position:absolute; bottom:-2px; right:-2px; box-shadow:0 0 6px var(--cyan); }
+.user-info { overflow:hidden; }
+.user-name { font-size:0.82rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user-role { font-size:0.7rem; color:var(--text-muted); }
+
+/* ── TOPBAR ── */
+.topbar { height:64px; background:rgba(9,14,23,0.9); border-bottom:1px solid var(--border); backdrop-filter:blur(12px); position:sticky; top:0; z-index:100; display:flex; align-items:center; padding:0 28px; gap:16px; }
+.topbar-toggle { background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--text); width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.1rem; flex-shrink:0; transition:.2s; }
+.topbar-toggle:hover { border-color:var(--cyan-border); color:var(--cyan); }
+.topbar-breadcrumb { color:var(--text-3); font-size:0.86rem; display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.topbar-breadcrumb .sep { opacity:.4; }
+.topbar-breadcrumb strong { color:var(--text); font-weight:700; }
+
+/* ── SEGMENTED CHAPTER PROGRESS BAR ── */
+.chapter-progress-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-left: 20px;
+  padding: 0 2px;
+}
+.progress-segment {
+  flex: 1;
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.progress-segment:hover {
+  transform: scaleY(1.35);
+  filter: brightness(1.25);
+}
+.progress-segment.completed {
+  background: linear-gradient(90deg, #0284c7, #06b6d4);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.35);
+}
+.progress-segment.active {
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  border-color: rgba(167, 139, 250, 0.9);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6), 0 0 4px rgba(167, 139, 250, 0.4);
+}
+
+/* ── LAYOUT ── */
+.main-wrap { margin-left:var(--sidebar-width); flex:1; display:flex; flex-direction:column; transition:margin-left .3s; min-width:0; }
+.main-wrap.expanded { margin-left:0; }
+.main-content { padding:40px 44px 70px; max-width:920px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:32px; }
+
+/* ── PAGE TITLE ── */
+.page-title-block { border-bottom:1px solid var(--border); padding-bottom:24px; }
+.page-label { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--cyan); margin-bottom:8px; }
+.page-title-block h1 { font-size:2rem; font-weight:800; letter-spacing:-0.5px; line-height:1.15; }
+.page-title-block p { color:var(--text-3); font-size:0.95rem; margin-top:7px; }
+
+/* ── SECTION HEADER ── */
+.section-header { display:flex; align-items:center; gap:14px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-top:8px; scroll-margin-top:76px; }
+.section-label { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; padding:4px 12px; border-radius:999px; }
+.section-label.cyan { background:var(--cyan-muted); color:var(--cyan-bright); border:1px solid var(--cyan-border); }
+.section-label.blue { background:var(--blue-muted); color:var(--blue-bright); border:1px solid var(--blue-border); }
+.section-label.purple { background:var(--purple-muted); color:var(--purple-bright); border:1px solid var(--purple-border); }
+.section-label.green { background:var(--green-muted); color:var(--green-bright); border:1px solid var(--green-border); }
+.section-label.example { background:var(--example-muted); color:var(--example); border:1px solid var(--example-border); }
+.section-header h2 { font-size:1.3rem; font-weight:800; }
+
+/* ── THEORY CARDS ── */
+.concept-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; display:flex; flex-direction:column; gap:14px; position:relative; transition:transform .2s ease, border-color .2s ease; }
+.concept-card:hover { transform:translateY(-2px); border-color:var(--cyan-border); }
+.concept-card.cyan-top { border-top:3px solid var(--cyan); }
+.concept-card.blue-top { border-top:3px solid var(--blue-bright); }
+.concept-card.amber-top { border-top:3px solid var(--amber-bright); }
+.concept-card.purple-top { border-top:3px solid var(--purple-bright); }
+.concept-card.green-top { border-top:3px solid var(--green-bright); }
+
+.card-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; }
+.card-title.cyan { color:var(--cyan-bright); }
+.card-title.blue { color:var(--blue-bright); }
+.card-title.amber { color:var(--amber-bright); }
+.card-title.purple { color:var(--purple-bright); }
+.card-title.green { color:var(--green-bright); }
+.card-heading { font-size:1.05rem; font-weight:800; color:var(--text); }
+
+.body-text { font-size:0.92rem; color:var(--text-2); line-height:1.72; }
+.body-text p + p { margin-top:9px; }
+.body-text ul { margin-left:20px; margin-top:6px; display:flex; flex-direction:column; gap:4px; }
+.body-text li { line-height:1.6; }
+
+/* ── KEY NOTES ── */
+.key-note { font-size:0.9rem; color:var(--text-2); line-height:1.65; border-left:3px solid var(--cyan); padding:12px 18px; background:var(--cyan-muted); border-radius:0 var(--radius) var(--radius) 0; }
+.key-note.blue { border-left-color:var(--blue-bright); background:var(--blue-muted); }
+.key-note.amber { border-left-color:var(--amber-bright); background:var(--amber-muted); }
+.key-note.purple { border-left-color:var(--purple-bright); background:var(--purple-muted); }
+.key-note.green { border-left-color:var(--green-bright); background:var(--green-muted); }
+.key-note.red { border-left-color:var(--example); background:var(--example-muted); }
+.key-note strong { color:var(--text); font-weight:800; }
+
+/* ── MATH DISPLAYS ── */
+.math-display { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--radius); padding:14px 20px; text-align:center; margin:4px 0; overflow-x:auto; }
+.math-display.boxed { border-color:var(--cyan-border); background:var(--cyan-muted); }
+.math-display.boxed-blue { border-color:var(--blue-border); background:var(--blue-muted); }
+.math-display.boxed-purple { border-color:var(--purple-border); background:var(--purple-muted); }
+.math-display.boxed-amber { border-color:var(--amber-border); background:var(--amber-muted); }
+
+/* ── MEMORY BOX ── */
+.memory-box { background:rgba(6,182,212,0.06); border:1px solid var(--cyan-border); border-radius:var(--radius); padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.memory-box-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--cyan-bright); }
+.memory-row { display:flex; gap:16px; flex-wrap:wrap; }
+.memory-item { flex:1; min-width:140px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:8px; padding:10px 14px; }
+.memory-item .mi-label { font-size:0.78rem; font-weight:800; color:var(--cyan-bright); margin-bottom:4px; }
+.memory-item .mi-text { font-size:0.85rem; color:var(--text-2); line-height:1.5; }
+
+/* ── PRACTICAL BOX ── */
+.practical-box { background:rgba(16,185,129,0.05); border:1px solid var(--green-border); border-radius:var(--radius); padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.practical-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--green-bright); }
+
+/* ── EXAMPLE BOXES (RED / CORAL) ── */
+.example-box { background:var(--example-muted); border:1px solid var(--example-border); border-left:4px solid var(--example); border-radius:var(--radius-lg); padding:24px; display:flex; flex-direction:column; gap:14px; }
+.example-badge { display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; padding:4px 12px; border-radius:999px; background:var(--example-deep); color:var(--example); border:1px solid var(--example-border); width:fit-content; }
+.example-context { font-size:0.92rem; color:var(--text-2); line-height:1.7; }
+.example-task { background:rgba(251,113,133,0.06); border:1px dashed var(--example-border); border-radius:8px; padding:11px 16px; font-size:0.88rem; color:var(--text); line-height:1.6; }
+.example-task strong { color:var(--example); text-transform:uppercase; font-size:0.75rem; letter-spacing:0.6px; margin-right:6px; }
+
+/* ── GAME TYPE TAGS ── */
+.tag-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+.game-tag { display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; padding:3px 10px; border-radius:999px; }
+.game-tag.cyan { background:var(--cyan-muted); color:var(--cyan-bright); border:1px solid var(--cyan-border); }
+.game-tag.amber { background:var(--amber-muted); color:var(--amber-bright); border:1px solid var(--amber-border); }
+.game-tag.red { background:var(--example-muted); color:var(--example); border:1px solid var(--example-border); }
+.game-tag.purple { background:var(--purple-muted); color:var(--purple-bright); border:1px solid var(--purple-border); }
+.game-tag.green { background:var(--green-muted); color:var(--green-bright); border:1px solid var(--green-border); }
+.game-tag.blue { background:var(--blue-muted); color:var(--blue-bright); border:1px solid var(--blue-border); }
+
+/* ── PAYOFF MATRIX ── */
+.matrix-wrap { overflow-x:auto; margin:4px 0; }
+.payoff-matrix { border-collapse:collapse; font-family:var(--font); font-size:0.9rem; min-width:280px; margin:0 auto; }
+.payoff-matrix th,.payoff-matrix td { padding:10px 18px; border:1px solid rgba(255,255,255,0.1); text-align:center; }
+.payoff-matrix th { background:rgba(255,255,255,0.03); color:var(--text-3); font-weight:700; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.4px; }
+.payoff-matrix td { background:rgba(9,14,23,0.6); color:var(--text-2); font-weight:600; }
+.payoff-matrix .row-label { color:var(--text); font-weight:700; background:rgba(255,255,255,0.02); }
+.payoff-matrix .ne-cell { background:var(--cyan-muted) !important; color:var(--cyan-bright) !important; font-weight:800; border-color:var(--cyan-border) !important; }
+
+/* ── TOGGLE & COLLAPSIBLE ── */
+.toggle-btn { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border); color:var(--text-2); font-family:var(--font); font-size:0.82rem; font-weight:700; padding:8px 16px; border-radius:999px; cursor:pointer; transition:all .2s ease; width:fit-content; }
+.toggle-btn:hover { border-color:var(--cyan-border); color:var(--cyan-bright); background:var(--cyan-muted); }
+.toggle-btn.example-toggle { border-color:var(--example-border); color:var(--example); background:var(--example-muted); }
+.toggle-btn.example-toggle:hover { border-color:var(--example); color:#fff; background:var(--example-deep); }
+.toggle-btn .arrow { font-size:0.65rem; transition:transform .25s ease; display:inline-block; }
+.toggle-btn.open .arrow { transform:rotate(180deg); }
+.collapsible { display:none; margin-top:10px; background:rgba(6,10,16,0.85); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; font-size:0.9rem; color:var(--text-2); line-height:1.7; }
+.collapsible.open { display:block; animation:fadeDown .2s ease; }
+.collapsible strong { color:var(--text); font-weight:700; }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);} }
+
+/* ── DEMO STEPS ── */
+.demo-step { display:flex; gap:14px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); }
+.demo-step:last-child { border-bottom:none; padding-bottom:0; }
+.step-num { min-width:26px; height:26px; background:var(--cyan-muted); border:1px solid var(--cyan-border); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:800; color:var(--cyan-bright); flex-shrink:0; margin-top:2px; }
+.step-num.coral { background:var(--example-deep); border-color:var(--example-border); color:var(--example); }
+.step-body { flex:1; }
+
+/* ── PROPOSITION BOX ── */
+.prop-box { background:var(--blue-muted); border:1px solid var(--blue-border); border-left:4px solid var(--blue-bright); border-radius:var(--radius-lg); padding:22px 24px; display:flex; flex-direction:column; gap:12px; }
+.prop-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--blue-bright); }
+
+/* ── COMPARISON TABLE ── */
+.comparison-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.comparison-table th { background:rgba(255,255,255,0.04); color:var(--text-3); font-weight:800; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; padding:10px 16px; border-bottom:1px solid var(--border); text-align:left; }
+.comparison-table td { padding:10px 16px; border-bottom:1px solid var(--border); color:var(--text-2); line-height:1.5; vertical-align:top; }
+.comparison-table tr:last-child td { border-bottom:none; }
+.comparison-table td:first-child { font-weight:700; color:var(--text); width:24%; }
+.comparison-table td:nth-child(2) { color:var(--cyan-bright); font-weight:600; }
+.comparison-table td:nth-child(3) { color:var(--example); font-weight:600; }
+
+/* ── IMPLICATION MAP ── */
+.impl-map { display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0; }
+.impl-node { padding:12px 24px; border-radius:var(--radius); font-weight:700; font-size:0.9rem; text-align:center; width:100%; max-width:420px; }
+.impl-node.blue { background:var(--blue-muted); border:1px solid var(--blue-border); color:var(--blue-bright); }
+.impl-node.cyan { background:var(--cyan-muted); border:1px solid var(--cyan-border); color:var(--cyan-bright); }
+.impl-node.amber { background:var(--amber-muted); border:1px solid var(--amber-border); color:var(--amber-bright); }
+.impl-node.purple { background:var(--purple-muted); border:1px solid var(--purple-border); color:var(--purple-bright); }
+.impl-arrow { color:var(--text-muted); font-size:1.4rem; line-height:1; }
+.impl-label { font-size:0.75rem; color:var(--text-muted); font-style:italic; }
+
+/* ── NOTATION TABLE ── */
+.notation-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.notation-table td { padding:8px 14px; border-bottom:1px solid var(--border); color:var(--text-2); line-height:1.5; }
+.notation-table td:first-child { font-weight:700; color:var(--cyan-bright); white-space:nowrap; padding-right:20px; width:38%; }
+.notation-table tr:last-child td { border-bottom:none; }
+
+/* ── REVISION MAP ── */
+.revision-step { display:flex; gap:16px; padding:16px 0; border-bottom:1px solid var(--border); }
+.revision-step:last-child { border-bottom:none; }
+.revision-num { min-width:38px; height:38px; background:var(--cyan-gradient); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; font-weight:800; color:#fff; flex-shrink:0; }
+.revision-body { flex:1; padding-top:4px; }
+.revision-body strong { color:var(--text); font-weight:800; }
+.revision-body p { color:var(--text-2); font-size:0.9rem; margin-top:4px; line-height:1.6; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:900px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .main-wrap { margin-left:0 !important; }
+  .main-content { padding:24px 20px 40px; }
+  .topbar { padding:0 16px; gap:12px; }
+  .topbar-breadcrumb { font-size:0.8rem; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chapter-progress-bar { margin-left:12px; gap:4px; }
+  .progress-segment { height:5px; }
+}
+@media (max-width:600px) {
+  .topbar-breadcrumb { display:none; }
+  .chapter-progress-bar { margin-left:4px; }
+}
+
+/* Preserve the layout when long formulas and tables are opened on tablets. */
+.step-body { min-width:0; }
+.collapsible { scroll-margin-top:80px; min-width:0; }
+.topbar-breadcrumb { min-width:0; flex-shrink:1; }
+.chapter-progress-bar { min-width:60px; }
+mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; max-width:100%; padding:3px 0; }
+.notation-table { table-layout:fixed; }
+.notation-table td:first-child { white-space:normal; }
+.notation-table td { overflow-wrap:anywhere; }
+@media(max-width:900px) {
+  .main-content { min-width:0; }
+  .concept-card, .prop-box, .example-box { min-width:0; }
+}
+
+:root { color-scheme:dark; }
+body { font-size:16px; }
+a { color:var(--cyan-bright); text-underline-offset:3px; }
+a:hover { color:#a5edfa; }
+button,summary { -webkit-tap-highlight-color:transparent; }
+button:focus-visible,summary:focus-visible,a:focus-visible { outline:2px solid var(--cyan-bright); outline-offset:5px; }
+.course-section { display:flex; flex-direction:column; gap:32px; scroll-margin-top:90px; min-width:0; }
+.topbar-breadcrumb { flex-shrink:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.chapter-progress-bar { min-width:80px; max-width:200px; }
+.sidebar-footer { color:var(--text-3); font-size:.78rem; }
+.sidebar-shade { display:none; }
+.section-header { align-items:flex-start; }
+.section-header h2 { line-height:1.3; }
+.section-label { white-space:nowrap; margin-top:2px; }
+.concept-card:hover { transform:none; }
+.body-text ul,ul.body-text { padding-left:20px; line-height:1.8; }
+.table-scroll { width:100%; overflow-x:auto; }
+.summary-table { width:100%; border-collapse:collapse; font-size:.88rem; line-height:1.65; }
+.summary-table th { text-align:left; color:var(--text); background:rgba(255,255,255,.04); font-size:.78rem; text-transform:uppercase; letter-spacing:.4px; }
+.summary-table th,.summary-table td { padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+.summary-table td { color:var(--text-2); }
+.summary-table td:first-child { color:var(--text); font-weight:600; }
+.steps-list { padding-left:24px; color:var(--text-2); line-height:1.75; font-size:.94rem; }
+.steps-list li { padding:4px 0 4px 5px; }
+.steps-list li::marker { color:var(--cyan-bright); font-weight:800; }
+.steps-list strong { color:var(--text); }
+details { min-width:0; scroll-margin-top:90px; }
+.course-disclosure { border:0; background:none; }
+.course-disclosure>summary { list-style:none; max-width:100%; line-height:1.5; }
+.course-disclosure>summary::-webkit-details-marker { display:none; }
+.course-disclosure>summary::marker { content:''; }
+.course-disclosure[open]>summary .arrow { transform:rotate(180deg); }
+.course-disclosure[open]>.collapsible { display:block; }
+.solution { min-width:0; }
+.solution .step-body { min-width:0; }
+.solution .step-body>p+p,.solution .step-body>.math-display,.solution .step-body>.table-scroll,.solution .step-body>.key-note { margin-top:12px; }
+.solution .step-body>.math-display+p,.solution .step-body>.table-scroll+p,.solution .step-body>ul+p { margin-top:12px; }
+.solution .step-heading { color:var(--text); font-size:.9rem; font-weight:800; margin:0 0 10px; }
+.solution .demo-step { padding:16px 0; }
+.solution .demo-step:first-child { padding-top:0; }
+.solution .demo-step:last-child { padding-bottom:0; }
+.solution ul { padding-left:20px; margin-top:8px; }
+.example-context ol,.example-context ul { padding-left:20px; line-height:1.7; }
+.solution strong { color:var(--text); }
+.matrix-legend { font-size:.76rem; line-height:1.6; color:var(--text-3); margin:10px 0 2px; }
+.solution .game-tree { margin-top:16px; }
+.math-display { max-width:100%; }
+.math-display,.table-scroll { scrollbar-width:thin; scrollbar-color:var(--text-muted) transparent; }
+mjx-container[jax="SVG"][display="true"] { overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+.game-tree { padding:16px 8px; background:var(--bg-deep); border:1px solid var(--border); border-radius:12px; }
+.game-tree svg { display:block; width:100%; max-width:640px; height:auto; margin:auto; }
+.tree-lines path { stroke:#7b92ab; stroke-width:2.4; fill:none; transition:stroke .2s,opacity .2s; }
+.tree-nodes circle { fill:#132336; stroke:var(--cyan-bright); stroke-width:2; }
+.tree-actions text { fill:#cbd5e1; font:600 19px Outfit,sans-serif; text-anchor:middle; }
+.tree-players text { fill:#e2faff; font:700 18px Outfit,sans-serif; text-anchor:middle; }
+.tree-payoffs text { fill:#f8fafc; font:600 19px Outfit,sans-serif; text-anchor:middle; }
+.game-tree.solved .chosen { stroke:var(--green-bright); stroke-width:4; }
+.game-tree.solved .rejected { opacity:.25; }
+.game-tree.solved .offpath-optimal { stroke:var(--cyan-bright); stroke-width:3; stroke-dasharray:7 5; }
+figcaption { text-align:center; color:var(--text-3); font-size:.8rem; line-height:1.6; padding:5px 12px 0; }
+.path-toggle { padding:10px 15px; border:1px solid var(--green-border); background:var(--green-muted); color:var(--green-bright); border-radius:8px; cursor:pointer; align-self:flex-start; font:600 .85rem Outfit,sans-serif; }
+.sequence { display:flex; gap:12px; align-items:center; font-size:.86rem; line-height:1.5; }
+.sequence>div { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:14px 9px; border:1px solid var(--border); border-radius:10px; background:var(--bg-card); }
+.sequence b { color:var(--cyan-bright); font-size:1.1rem; }
+.sequence-arrow { color:var(--text-3); }
+.source-note { font-size:.77rem; line-height:1.65; color:var(--text-3); }
+.source-note a { color:var(--text-3); }
+.course-footer { border-top:1px solid var(--border); padding-top:24px; color:var(--text-3); font-size:.8rem; line-height:1.7; display:flex; flex-direction:column; gap:15px; }
+.skip-link { position:fixed; top:-100px; left:12px; z-index:500; background:var(--bg-card); padding:10px 15px; }
+.skip-link:focus { top:10px; }
+@media(max-width:900px) { .sidebar.open~.sidebar-shade { display:block; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:150; border:none; } }
+@media(max-width:600px) { .concept-card,.example-box { padding:20px 16px; } .solution { padding:18px 12px; } .solution .demo-step { gap:10px; } .section-header { gap:10px; flex-wrap:wrap; } .section-header h2 { font-size:1.2rem; } .sequence { gap:6px; font-size:.8rem; } .sequence>div { padding:12px 7px; } .summary-table th,.summary-table td { padding:10px; } .game-tree { padding:10px 0; } .topbar-breadcrumb { display:block; font-size:.75rem; } .chapter-progress-bar { display:none; } .math-display { padding:10px 8px; } .solution .game-tree { margin-left:-30px; width:calc(100% + 30px); } }
+@media(max-width:600px) { .solution .demo-step:has(.step-heading) { display:grid; grid-template-columns:26px minmax(0,1fr); gap:10px; } .solution .step-body:has(.step-heading) { display:contents; } .solution .step-body:has(.step-heading)>* { grid-column:1 / -1; min-width:0; } .solution .step-body:has(.step-heading)>.step-heading { grid-column:2; margin:0; align-self:center; } .solution .demo-step:has(.step-heading)>.step-num { grid-column:1; grid-row:1; } }
+@media print { :root { --text:#111; --text-2:#222; --text-3:#444; --bg:#fff; --bg-card:#fff; --bg-deep:#fff; --border:#bbb; } body { display:block; background:white; color:#111; } .sidebar,.sidebar-shade,.topbar,.path-toggle,.skip-link { display:none!important; } .main-wrap { margin:0!important; } .main-content { max-width:none; padding:0; gap:24px; } .concept-card,.example-box,.game-tree { background:white; break-inside:avoid; } .concept-card { border:1px solid #aaa; } .solution { color:#111; } summary { color:#111!important; } .tree-payoffs text,.tree-actions text { fill:#222; } .tree-nodes circle { fill:white; } .tree-players text { fill:#111; } .payoff-matrix td,.payoff-matrix th { color:#111; background:white; } a { color:#125a85; } }
+
+</style><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},svg:{fontCache:'local'},options:{skipHtmlTags:['script','noscript','style','textarea','pre']}};</script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script><link href="assets/favicon.svg" rel="icon" type="image/svg+xml"><link rel="stylesheet" href="assets/chapter2-learning.css?v=chronological"><script defer src="assets/chapter2-learning.js"></script><link rel="stylesheet" href="assets/sidebar-chapters.css?v=1"><link rel="stylesheet" href="assets/course-updates.css"><style id="session5-question-layout">
+.exercise-group .question-collection { display:flex; flex-direction:column; gap:0; }
+.exercise-group .course-question { display:flex; flex-direction:column; gap:12px; scroll-margin-top:100px; }
+.exercise-group .question-title { align-items:baseline; }
+.exercise-group .question-number { min-width:48px; }
+.exercise-group .game-statement { line-height:1.8; }
+.exercise-group .experiment-note { margin:0 0 12px; font-size:.8rem; color:var(--text-3); }
+#chapterProgressBar { min-width:144px; max-width:280px; gap:4px; }
+#chapterProgressBar .progress-segment { min-width:0; padding:0; }
+#chapterProgressBar .progress-group-start { margin-left:8px; }
+</style><style>main.main-content{padding-bottom:calc(100vh - 140px)}.session5-matrices{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}.session5-matrices .matrix-wrap{margin:12px 0}.matrix-or{color:var(--text-2)}.reconstructed-correction .payoff-matrix td{background:#e2edfc;border-color:#b9d1ef;color:#172554}.reconstructed-correction .payoff-matrix th{color:#172554}.reconstructed-correction h4{margin-top:24px}.reconstructed-correction h4:first-child{margin-top:0}.course-question .question-title{font-size:1.04rem;line-height:1.6}.reconstructed-correction .summary-table td{white-space:normal}.reconstructed-correction .math-display{max-width:100%;overflow-x:auto}.reconstructed-correction .table-scroll{max-width:100%}@media(max-width:600px){.session5-matrices{gap:8px}.matrix-or{width:100%;text-align:center}}</style></head><body id="top"><a class="skip-link" href="#content">Skip to course</a><aside class="sidebar open" id="sidebar"><div class="sidebar-brand"><h1>GAMETHEORY<span>.</span></h1><button class="sidebar-close" id="sidebar-close" aria-label="Close chapter navigation">×</button></div><nav aria-label="Course and exercises" class="sidebar-nav"><div class="sidebar-chapter"><details class="sidebar-chapter-fold"><summary class="sidebar-group-title"><span>Chapter 1 — Static Games</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter1.html">01 — Normal Form Games &amp; Dominance</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="nash-equilibrium.html">02 — Nash Equilibrium in Pure Strategies</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="mixed-strategies.html">03 — Mixed Strategies &amp; Dominance</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="mixed-nash-equilibrium.html">04 — Nash Equilibrium in Mixed Strategies</a></div></div></details><div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-1.html">Exercise Session 1 — Pure Strategies</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-2.html">Exercise Session 2 — Mixed Strategies</a></div></div><div class="sidebar-chapter"><details class="sidebar-chapter-fold"><summary class="sidebar-group-title"><span>Chapter 2 — Dynamic Games</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter2.html">01 — Extensive Form &amp; Strategies</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-equilibria.html">02 — Nash, SPE &amp; Backward Induction</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-time.html">03 — Time &amp; Discounting</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="repeated-games.html">04 — Repeated Games</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-examples.html">Worked Examples I — Foundations</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-time-examples.html">Worked Examples II — Time &amp; Static Moves</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="repeated-games-examples.html">Worked Examples III — Repeated Games</a></div></div></details><div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-3.html">Exercise Session 3 — Foundations</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-4.html">Exercise Session 4 — Extensions</a></div></div><div class="sidebar-chapter"><details class="sidebar-chapter-fold" open><summary class="sidebar-group-title"><span>Chapter 3 — Games with Imperfect Information</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter3.html">01 — Decision Problems &amp; Optimal Strategies</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="bayes-nash-equilibrium.html">02 — Games &amp; Bayes-Nash Equilibrium</a></div><div class="sidebar-group"><a class="sidebar-sublink" href="imperfect-information-examples.html">Worked Examples</a></div></div></details><div class="sidebar-group"><a class="sidebar-sublink active" aria-current="page" href="exercise-session-5.html">Exercise Session 5 — Games with Imperfect Information</a></div></div></nav><div class="sidebar-footer"><div class="sidebar-user"><img src="images/avatar.png" alt="" width="40" height="40" style="border-radius:8px"><div><div class="user-name">STAR NOVA</div></div></div></div></aside><button class="sidebar-shade" id="sidebar-shade" aria-label="Close navigation"></button><div class="main-wrap" id="main-wrap"><header class="topbar"><button class="topbar-toggle" id="menu-toggle" aria-label="Toggle chapter navigation" aria-controls="sidebar" aria-expanded="true">☰</button><div class="topbar-breadcrumb"><strong>Exercise Session 5</strong><span class="sep">/</span>Games with Imperfect Information</div><nav class="chapter-progress-bar" id="chapterProgressBar" aria-label="Exercise progress navigation"></nav></header><main class="main-content" id="content"><div class="page-title-block"><div class="page-label">Exercises · Chapter 3</div><h1>Exercise Session 5</h1><p>Games with imperfect information</p><p><em>Problem set</em></p></div><section class="course-section exercise-group" id="exercise-1"><div class="section-header"><h2>Exercise 1. — Cournot duopoly with uncertainty about costs.</h2></div><div class="game-statement"><p>Consider a Cournot duopoly, with linear demand function</p><div class="math-display">$$Q=D(p)=\max(a-p,0).$$</div><p>Producers both have constant marginal cost of production, but they have different costs. For producer 1, cost is fixed $c_1=c$, known to both producers. For producer 2, cost is uncertain $c_2\in\{c_H,c_L\}$, privately observed by producer 2. We have $\mathbb P(c_H)=\beta$.</p></div><div class="question-collection"><article class="course-question" id="ex1-q1" data-progress-title="Q1 — Model the game"><h3 class="question-title"><span class="question-number">1)</span>Model this game as a game with incomplete information.</h3><details class="course-disclosure worked-step course-correction" id="ex1-q1-correction"><summary class="toggle-btn"><span class="disclosure-label" data-label="Correction — Q1">Show Correction — Q1</span><span class="arrow" aria-hidden="true">▼</span></summary><div class="collapsible solution reconstructed-correction"><p>The Bayesian game is $G=(N,A,\Theta,T,\pi,u)$.</p><h4>Players and actions</h4><div class="math-display">$$N=\{1,2\},\qquad A_1=A_2=\mathbb R_+.$$</div><p>Each producer chooses a quantity $q_i\geq0$.</p><h4>States and types</h4><div class="math-display">$$\Theta=\{c_H,c_L\},\qquad T_1=\{t_1^0\},\quad T_2=\{c_H,c_L\}.$$</div><p>The state is Producer 2’s marginal cost. Producer 1 knows its own cost $c$, but not the realization of Producer 2’s cost. Its single type $t_1^0$ gives no additional information. Producer 2 observes its own cost, so its type identifies the state.</p><h4>Joint probability distribution</h4><div class="math-display">$$\pi(c_H,t_1^0,c_H)=\beta,\qquad\pi(c_L,t_1^0,c_L)=1-\beta.$$</div><p>All other combinations have probability zero.</p><div class="table-scroll"><table class="summary-table"><thead><tr><th scope="col">State</th><th scope="col">Producer 1’s type</th><th scope="col">Producer 2’s type</th><th scope="col">Probability</th></tr></thead><tbody><tr><td>$c_H$</td><td>$t_1^0$</td><td>$c_H$</td><td>$\beta$</td></tr><tr><td>$c_L$</td><td>$t_1^0$</td><td>$c_L$</td><td>$1-\beta$</td></tr></tbody></table></div><h4>Posterior beliefs</h4><p>Producer 1 receives no information about the state:</p><div class="math-display">$$\mu_1(c_H\mid t_1^0)=\beta,\qquad\mu_1(c_L\mid t_1^0)=1-\beta.$$</div><p>Producer 2 knows the state perfectly:</p><div class="math-display">$$\mu_2(c_H\mid c_H)=1,\qquad\mu_2(c_L\mid c_L)=1.$$</div><p>These conditional beliefs apply to types with positive probability. The other producer’s type is then determined by the joint distribution above.</p><h4>Ex post payoffs</h4><p>For positive prices, $Q=a-p$, hence $p=a-Q$. With nonnegative prices:</p><div class="math-display">$$p=\max(a-q_1-q_2,0).$$</div><div class="math-display">$$\begin{aligned}u_1(q_1,q_2,\theta)&amp;=q_1[\max(a-q_1-q_2,0)-c],\\u_2(q_1,q_2,\theta)&amp;=q_2[\max(a-q_1-q_2,0)-\theta].\end{aligned}$$</div><h4>Complete pure strategies</h4><p>A strategy specifies an action for each possible type:</p><div class="math-display">$$\sigma_1(t_1^0)=q_1,\qquad\sigma_2=(q_2(c_H),q_2(c_L))=(q_H,q_L).$$</div><p><strong>$q_H$ and $q_L$ are conditional quantities, not quantities produced together.</strong> Producer 2 chooses $q_H$ if its cost is $c_H$, and $q_L$ if its cost is $c_L$. Producer 1 chooses the same $q_1$ in both states.</p></div></details></article><article class="course-question" id="ex1-q2" data-progress-title="Q2 — Find the BNE"><h3 class="question-title"><span class="question-number">2)</span>Find the BNE of this game.</h3><details class="course-disclosure worked-step course-correction" id="ex1-q2-correction"><summary class="toggle-btn"><span class="disclosure-label" data-label="Correction — Q2">Show Correction — Q2</span><span class="arrow" aria-hidden="true">▼</span></summary><div class="collapsible solution reconstructed-correction"><p>Each type maximizes its interim expected payoff, taking the other producer’s strategy as given. First look for an interior solution with positive quantities and prices, and $0&lt;\beta&lt;1$. We check these conditions below.</p><h4>1. Producer 2 — high-cost type</h4><div class="math-display">$$u_2(q_H,\sigma_1\mid c_H)=q_H(a-c_H-q_1-q_H).$$</div><div class="math-display">$$\frac{\partial u_2}{\partial q_H}=a-c_H-q_1-2q_H=0,\qquad\frac{\partial^2u_2}{\partial q_H^2}=-2&lt;0.$$</div><div class="math-display">$$\boxed{q_H=\frac{a-c_H-q_1}{2}}.$$</div><h4>2. Producer 2 — low-cost type</h4><div class="math-display">$$u_2(q_L,\sigma_1\mid c_L)=q_L(a-c_L-q_1-q_L).$$</div><div class="math-display">$$a-c_L-q_1-2q_L=0,\qquad\frac{\partial^2u_2}{\partial q_L^2}=-2&lt;0.$$</div><div class="math-display">$$\boxed{q_L=\frac{a-c_L-q_1}{2}}.$$</div><p>Producer 2 does not weight these profits by $\beta$ and $1-\beta$: it already knows its type when it chooses its quantity. Both types face the same quantity $q_1$.</p><h4>3. Producer 1 — expected payoff</h4><p>Producer 1 does not observe Producer 2’s cost. It weights the two possible profits using its posterior beliefs:</p><div class="math-display">$$\begin{aligned}u_1(q_1,\sigma_2\mid t_1^0)={}&amp;\beta q_1(a-c-q_1-q_H)\\&amp;+(1-\beta)q_1(a-c-q_1-q_L)\\={}&amp;q_1[(\beta+1-\beta)(a-c-q_1)\\&amp;\hspace{35pt}-\beta q_H-(1-\beta)q_L]\\={}&amp;q_1[a-c-q_1-\beta q_H-(1-\beta)q_L].\end{aligned}$$</div><p>Hold $q_H$ and $q_L$ fixed when differentiating:</p><div class="math-display">$$\begin{aligned}\frac{\partial u_1}{\partial q_1}&amp;=a-c-2q_1-\beta q_H-(1-\beta)q_L=0,\\\frac{\partial^2u_1}{\partial q_1^2}&amp;=-2&lt;0.\end{aligned}$$</div><div class="math-display">$$\boxed{q_1=\frac{a-c-\beta q_H-(1-\beta)q_L}{2}}.$$</div><h4>4. Solve the three best-response conditions</h4><div class="math-display">$$\begin{cases}2q_1+\beta q_H+(1-\beta)q_L=a-c,\\q_1+2q_H=a-c_H,\\q_1+2q_L=a-c_L.\end{cases}$$</div><p>Write the expected cost of Producer 2 as $\bar c_2=\beta c_H+(1-\beta)c_L$. Then:</p><div class="math-display">$$\begin{aligned}\beta q_H+(1-\beta)q_L&amp;=\beta\frac{a-c_H-q_1}{2}\\&amp;\quad+(1-\beta)\frac{a-c_L-q_1}{2}\\&amp;=\frac{a-q_1-\bar c_2}{2}.\end{aligned}$$</div><p>Substitute into Producer 1’s condition:</p><div class="math-display">$$\begin{aligned}2q_1&amp;=a-c-\frac{a-q_1-\bar c_2}{2},\\4q_1&amp;=2a-2c-a+q_1+\bar c_2,\\3q_1&amp;=a-2c+\bar c_2.\end{aligned}$$</div><div class="math-display">$$\boxed{q_1^*=\frac{a-2c+\bar c_2}{3}=\frac{a-2c+\beta c_H+(1-\beta)c_L}{3}}.$$</div><p>Put this quantity into the two type-specific best responses:</p><div class="math-display">$$\begin{aligned}q_H^*&amp;=\frac{a-c_H-q_1^*}{2}\\&amp;=\frac{3(a-c_H)-(a-2c+\bar c_2)}6\\&amp;=\boxed{\frac{2a+2c-3c_H-\bar c_2}{6}},\\[6pt]q_L^*&amp;=\frac{a-c_L-q_1^*}{2}\\&amp;=\frac{3(a-c_L)-(a-2c+\bar c_2)}6\\&amp;=\boxed{\frac{2a+2c-3c_L-\bar c_2}{6}}.\end{aligned}$$</div><h4>5. Complete equilibrium strategy profile</h4><div class="math-display">$$\boxed{(\sigma_1^*,\sigma_2^*)=\left(q_1^*,(q_H^*,q_L^*)\right).}$$</div><p>Producer 1 chooses $q_1^*$. Producer 2 chooses $q_H^*$ after $c_H$ and $q_L^*$ after $c_L$. If $c_H&gt;c_L$, the interior quantities satisfy:</p><div class="math-display">$$q_L^*-q_H^*=\frac{3c_H-3c_L}{6}=\boxed{\frac{c_H-c_L}{2}&gt;0}.$$</div><p>The low-cost type produces more than the high-cost type.</p><h4>Validity and zero quantities</h4><p>The statement does not guarantee an interior solution. Under the usual assumptions $a&gt;0$, $c,c_H,c_L&gt;0$ and $0&lt;\beta&lt;1$, check:</p><div class="math-display">$$\begin{gathered}a-2c+\bar c_2&gt;0,\\2a+2c-3c_H-\bar c_2&gt;0,\\2a+2c-3c_L-\bar c_2&gt;0.\end{gathered}$$</div><p>These inequalities give positive quantities. For each type $t\in\{H,L\}$, the best-response equation gives $p_t=a-q_1^*-q_t^*=c_t+q_t^*&gt;0$, so the linear profit expressions apply.</p><p>If a quantity is zero, use the constrained conditions together:</p><div class="math-display">$$\boxed{\begin{aligned}q_H^*&amp;=\max\left\{0,\frac{a-c_H-q_1^*}{2}\right\},\\q_L^*&amp;=\max\left\{0,\frac{a-c_L-q_1^*}{2}\right\},\\q_1^*&amp;=\max\left\{0,\frac{a-c-\beta q_H^*-(1-\beta)q_L^*}{2}\right\}.\end{aligned}}$$</div><p><strong>Re-solve the system; do not simply replace a negative interior result by zero.</strong> With the high/low ordering $c_H\geq c_L$, the remaining cases are:</p><div class="table-scroll"><table class="summary-table"><thead><tr><th scope="col">Case</th><th scope="col">Recalculated quantities and checks</th></tr></thead><tbody><tr><td>$q_1^*=0$</td><td>$q_H^*=\max\{0,(a-c_H)/2\}$, $q_L^*=\max\{0,(a-c_L)/2\}$. Check $a-c-\beta q_H^*-(1-\beta)q_L^*\leq0$.</td></tr><tr><td>$q_1^*&gt;0,\ q_H^*=0,\ q_L^*&gt;0$</td><td>$q_1^*=\dfrac{(1+\beta)a-2c+(1-\beta)c_L}{3+\beta}$ and $q_L^*=(a-c_L-q_1^*)/2$. Check $q_1^*&gt;0$ and $a-c_H\leq q_1^*&lt;a-c_L$.</td></tr><tr><td>$q_1^*&gt;0,\ q_H^*=q_L^*=0$</td><td>$q_1^*=(a-c)/2$. Check $q_1^*&gt;0$ and $q_1^*\geq a-c_L$.</td></tr></tbody></table></div><p>The middle row follows by substituting $q_H=0$ and $q_L=(a-c_L-q_1)/2$ into $2q_1=a-c-(1-\beta)q_L$. This gives $(3+\beta)q_1=(1+\beta)a-2c+(1-\beta)c_L$. A positive high-cost output with zero low-cost output is impossible.</p><p>Keep the truncated price $p=\max(a-q_1-q_2,0)$ for global checks. With strictly positive costs, outputs above $a/2$ cannot be best responses: profit decreases there, both before and after the price reaches zero. On $[0,a/2]$, against equilibrium outputs in that interval, each interim profit is strictly concave. Thus each type has a unique maximizing action and no additional non-degenerate mixed BNE is omitted.</p><p>If a cost is zero or a type has probability zero, these arguments require a separate check. In particular, ex ante optimality does not restrict an action at a zero-probability type. No unconditional uniqueness claim is made for those cases.</p></div></details></article></div></section><section class="course-section exercise-group" id="exercise-2"><div class="section-header"><h2>Exercise 2. — Negative value of information</h2></div><div class="game-statement"><p>Suppose that 2 players play a normal form game but payoffs are uncertain. The game played is:</p><div class="session5-matrices"><div class="matrix-wrap"><table class="payoff-matrix"><caption>$G_a$</caption><thead><tr><th scope="col">1 / 2</th><th scope="col">$L$</th><th scope="col">$R$</th></tr></thead><tbody><tr><th scope="row" class="row-label">$U$</th><td>$(5,1)$</td><td>$(0,0)$</td></tr><tr><th scope="row" class="row-label">$D$</th><td>$(0,1)$</td><td>$(1,0)$</td></tr></tbody></table></div><span class="matrix-or">or</span><div class="matrix-wrap"><table class="payoff-matrix"><caption>$G_b$</caption><thead><tr><th scope="col">1 / 2</th><th scope="col">$L$</th><th scope="col">$R$</th></tr></thead><tbody><tr><th scope="row" class="row-label">$U$</th><td>$(5,1)$</td><td>$(0,0)$</td></tr><tr><th scope="row" class="row-label">$D$</th><td>$(6,0)$</td><td>$(1,1)$</td></tr></tbody></table></div></div><p>Each game has a probability $\frac12$ of being the true game. Player 2 knows which game is played, while player 1 does not know.</p></div><div class="question-collection"><article class="course-question" id="ex2-q1" data-progress-title="Q1 — Model the game"><h3 class="question-title"><span class="question-number">1)</span>Model this situation as a game with incomplete information.</h3><details class="course-disclosure worked-step course-correction" id="ex2-q1-correction"><summary class="toggle-btn"><span class="disclosure-label" data-label="Correction — Q1">Show Correction — Q1</span><span class="arrow" aria-hidden="true">▼</span></summary><div class="collapsible solution reconstructed-correction"><p>Use $G=(N,A,\Theta,T,\pi,u)$.</p><h4>Players and actions</h4><div class="math-display">$$N=\{1,2\},\qquad A_1=\{U,D\},\quad A_2=\{L,R\}.$$</div><h4>States and types</h4><div class="math-display">$$\Theta=\{G_a,G_b\},\qquad T_1=\{t_1^0\},\quad T_2=\{t_a,t_b\}.$$</div><p>Player 1 receives no information about the true game. Player 2 observes the game: type $t_a$ means $G_a$, and type $t_b$ means $G_b$.</p><h4>Joint probability distribution</h4><div class="math-display">$$\pi(G_a,t_1^0,t_a)=\frac12,\qquad\pi(G_b,t_1^0,t_b)=\frac12.$$</div><p>All other combinations have probability zero.</p><div class="table-scroll"><table class="summary-table"><thead><tr><th scope="col">State</th><th scope="col">Player 1’s type</th><th scope="col">Player 2’s type</th><th scope="col">Probability</th></tr></thead><tbody><tr><td>$G_a$</td><td>$t_1^0$</td><td>$t_a$</td><td>$1/2$</td></tr><tr><td>$G_b$</td><td>$t_1^0$</td><td>$t_b$</td><td>$1/2$</td></tr></tbody></table></div><h4>Posterior beliefs</h4><div class="math-display">$$\mu_1(G_a\mid t_1^0)=\mu_1(G_b\mid t_1^0)=\frac12.$$</div><div class="math-display">$$\mu_2(G_a\mid t_a)=1,\qquad\mu_2(G_b\mid t_b)=1.$$</div><p>For Player 2, a state incompatible with the observed type has probability zero. Player 1’s beliefs about Player 2’s types are also $1/2,1/2$; Player 2 knows that Player 1 has type $t_1^0$.</p><h4>Ex post payoffs</h4><p>The payoffs $u_i(a,\theta)$ are given by the two matrices in the statement, in the order (Player 1, Player 2).</p><h4>Complete pure strategies</h4><div class="math-display">$$S_1=\{U,D\}.$$</div><p>Player 1 has one type, so a pure strategy is a single action. Player 2 must choose an action after each type:</p><div class="math-display">$$\sigma_2=(\sigma_2(t_a),\sigma_2(t_b)),\qquad\boxed{S_2=\{LL,LR,RL,RR\}}.$$</div><p>Always use the order $(G_a,G_b)$. For example, $LR$ means play $L$ in $G_a$ and play $R$ in $G_b$. It is one conditional plan, not two actions played together.</p></div></details></article><article class="course-question" id="ex2-q2" data-progress-title="Q2 — Find the BNE"><h3 class="question-title"><span class="question-number">2)</span>Find the BNE of this game.</h3><details class="course-disclosure worked-step course-correction" id="ex2-q2-correction"><summary class="toggle-btn"><span class="disclosure-label" data-label="Correction — Q2">Show Correction — Q2</span><span class="arrow" aria-hidden="true">▼</span></summary><div class="collapsible solution reconstructed-correction"><p>Assume a pure strategy for Player 1, find Player 2’s best response after each type, then check Player 1’s initial choice.</p><h4>Case (a) — Player 1 plays U</h4><div class="math-display">$$\sigma_1=U.$$</div><p><strong>Player 2 — type $t_a$:</strong></p><div class="math-display">$$u_2(U,L\mid t_a)=1&gt;0=u_2(U,R\mid t_a)\Rightarrow\sigma_2^*(t_a)=L.$$</div><p><strong>Player 2 — type $t_b$:</strong></p><div class="math-display">$$u_2(U,L\mid t_b)=1&gt;0=u_2(U,R\mid t_b)\Rightarrow\sigma_2^*(t_b)=L.$$</div><p>Thus $\sigma_2^*=(L,L)$. Now check <strong>Player 1</strong>, using the probabilities of the two states:</p><div class="math-display">$$\begin{aligned}u_1(U,\sigma_2^*\mid t_1^0)&amp;=\frac12\times5+\frac12\times5=5,\\u_1(D,\sigma_2^*\mid t_1^0)&amp;=\frac12\times0+\frac12\times6=3.\end{aligned}$$</div><p>Since $5&gt;3$, Player 1’s best response is $U$. This agrees with the initial assumption:</p><div class="math-display">$$\boxed{(U,(L,L))\in BNE}.$$</div><h4>Case (b) — Player 1 plays D</h4><div class="math-display">$$\sigma_1=D.$$</div><p><strong>Player 2 — type $t_a$:</strong></p><div class="math-display">$$u_2(D,L\mid t_a)=1&gt;0=u_2(D,R\mid t_a)\Rightarrow\sigma_2^*(t_a)=L.$$</div><p><strong>Player 2 — type $t_b$:</strong></p><div class="math-display">$$u_2(D,R\mid t_b)=1&gt;0=u_2(D,L\mid t_b)\Rightarrow\sigma_2^*(t_b)=R.$$</div><p>Thus $\sigma_2^*=(L,R)$. Check <strong>Player 1</strong>:</p><div class="math-display">$$\begin{aligned}u_1(D,\sigma_2^*\mid t_1^0)&amp;=\frac12\times0+\frac12\times1=\frac12,\\u_1(U,\sigma_2^*\mid t_1^0)&amp;=\frac12\times5+\frac12\times0=\frac52.\end{aligned}$$</div><p>Since $5/2&gt;1/2$, Player 1 prefers $U$. This contradicts the initial assumption:</p><div class="math-display">$$(D,(L,R))\notin BNE.$$</div><div class="table-scroll"><table class="summary-table"><thead><tr><th scope="col">Assumed strategy of Player 1</th><th scope="col">Player 2’s best response</th><th scope="col">Player 1’s best response</th><th scope="col">Result</th></tr></thead><tbody><tr><td>$U$</td><td>$(L,L)$</td><td>$U$</td><td>BNE</td></tr><tr><td>$D$</td><td>$(L,R)$</td><td>$U$</td><td>Rejected</td></tr></tbody></table></div><h4>Check for additional mixed BNE</h4><p>In $G_a$, $L$ strictly dominates $R$ for Player 2. Therefore every BNE has $\sigma_2(t_a)=L$. Let $r=\Pr(L\mid t_b)\in[0,1]$.</p><div class="math-display">$$\begin{aligned}u_1(U,\sigma_2)&amp;=\frac12(5)+\frac12[5r+0(1-r)]\\&amp;=\frac52+\frac52r,\\u_1(D,\sigma_2)&amp;=\frac12(0)+\frac12[6r+1(1-r)]\\&amp;=\frac12+\frac52r.\end{aligned}$$</div><div class="math-display">$$\boxed{u_1(U,\sigma_2)-u_1(D,\sigma_2)=2&gt;0\quad\forall r\in[0,1].}$$</div><p>Player 1 strictly prefers $U$ for every $r$, so cannot mix in a BNE. Given $U$, both types of Player 2 strictly prefer $L$.</p><h4>Final BNE and ex ante payoffs</h4><div class="math-display">$$\boxed{BNE=\{(U,(L,L))\}}.$$</div><p>The outcome is $(U,L)$ in both states. Therefore:</p><div class="math-display">$$\begin{aligned}u_1^*&amp;=\frac12(5)+\frac12(5)=5,\\u_2^*&amp;=\frac12(1)+\frac12(1)=1.\end{aligned}$$</div><div class="math-display">$$\begin{array}{c}(U,(L,L))\\\downarrow\\\boxed{(5,1)}\end{array}$$</div></div></details></article><article class="course-question" id="ex2-q3" data-progress-title="Q3 — Value of information"><h3 class="question-title"><span class="question-number">3)</span>Compute the value of knowing the game for player 1. Comment.</h3><details class="course-disclosure worked-step course-correction" id="ex2-q3-correction"><summary class="toggle-btn"><span class="disclosure-label" data-label="Correction — Q3">Show Correction — Q3</span><span class="arrow" aria-hidden="true">▼</span></summary><div class="collapsible solution reconstructed-correction"><p>Interpret “knowing the game” as a new information structure: <strong>both players observe the true game, and this information structure is common knowledge.</strong> Player 2 knows that Player 1 is now informed.</p><h4>1. Without information</h4><p>From Question 2, $BNE=\{(U,(L,L))\}$. Player 1’s ex ante payoff is:</p><div class="math-display">$$\begin{aligned}u_1^{\text{without info}}&amp;=\frac12u_1(U,L,G_a)+\frac12u_1(U,L,G_b)\\&amp;=\frac12(5)+\frac12(5)=\boxed5.\end{aligned}$$</div><h4>2. With information — solve each game</h4><p>Player 1 can now choose a different action in each state: $\sigma_1=(\sigma_1(t_a),\sigma_1(t_b))$. Find the NE in each matrix. Underlined payoffs mark best responses.</p><div class="matrix-wrap"><table class="payoff-matrix"><caption>$G_a$</caption><thead><tr><th scope="col">1 / 2</th><th scope="col">$L$</th><th scope="col">$R$</th></tr></thead><tbody><tr><th scope="row" class="row-label">$U$</th><td>$(\underline{5},\underline{1})$</td><td>$(0,0)$</td></tr><tr><th scope="row" class="row-label">$D$</th><td>$(0,\underline{1})$</td><td>$(\underline{1},0)$</td></tr></tbody></table></div><p>In $G_a$, $L$ strictly dominates $R$ for Player 2. Given $L$, Player 1 chooses $U$ because $5&gt;0$.</p><div class="math-display">$$\boxed{NE(G_a)=\{(U,L)\}},\qquad u_1=5.$$</div><div class="matrix-wrap"><table class="payoff-matrix"><caption>$G_b$</caption><thead><tr><th scope="col">1 / 2</th><th scope="col">$L$</th><th scope="col">$R$</th></tr></thead><tbody><tr><th scope="row" class="row-label">$U$</th><td>$(5,\underline{1})$</td><td>$(0,0)$</td></tr><tr><th scope="row" class="row-label">$D$</th><td>$(\underline{6},0)$</td><td>$(\underline{1},\underline{1})$</td></tr></tbody></table></div><p>In $G_b$, Player 1 prefers $D$ against $L$ because $6&gt;5$, and against $R$ because $1&gt;0$. Thus $D$ strictly dominates $U$. Given $D$, Player 2 chooses $R$ because $1&gt;0$.</p><div class="math-display">$$\boxed{NE(G_b)=\{(D,R)\}},\qquad u_1=1.$$</div><h4>3. Ex ante payoff with information</h4><p>Weight the equilibrium payoff in each state by its probability:</p><div class="math-display">$$\begin{aligned}u_1^{\text{with info}}&amp;=\frac12u_1(U,L,G_a)+\frac12u_1(D,R,G_b)\\&amp;=\frac12(5)+\frac12(1)=\boxed3.\end{aligned}$$</div><p>In the order $(G_a,G_b)$, the complete strategy profile is:</p><div class="math-display">$$\boxed{(\sigma_1^*,\sigma_2^*)=((U,D),(L,R)).}$$</div><h4>4. Value of information</h4><p>Compare the equilibrium payoffs under the two information structures:</p><div class="math-display">$$\begin{aligned}V_1&amp;=u_1^{\text{with info}}-u_1^{\text{without info}}\\&amp;=3-5=\boxed{-2}.\end{aligned}$$</div><h4>5. Why is the value negative?</h4><p>In a single decision-maker problem, information has a non-negative value because the decision-maker can ignore it. In a strategic game, information may also change the other player’s equilibrium strategy.</p><p>Without information, Player 1 chooses $U$ in both states. Player 2 therefore chooses $L$ in both states, giving Player 1 an expected payoff of $5$. With information, Player 1 strictly prefers $D$ in $G_b$. Player 2 anticipates this and chooses $R$, so Player 1 receives only $1$ in that state. Its expected payoff falls to $3$.</p><p>Player 1 cannot keep its old plan as an equilibrium: once informed in $G_b$, it would deviate from $U$ to $D$ against $L$, since $6&gt;5$. The loss comes from the change in equilibrium behavior, not from information being intrinsically harmful.</p><div class="table-scroll"><table class="summary-table"><thead><tr><th scope="col"></th><th scope="col">Without information</th><th scope="col">With information</th></tr></thead><tbody><tr><td>Outcome in $G_a$</td><td>$(U,L)$</td><td>$(U,L)$</td></tr><tr><td>Player 1’s payoff in $G_a$</td><td>5</td><td>5</td></tr><tr><td>Outcome in $G_b$</td><td>$(U,L)$</td><td>$(D,R)$</td></tr><tr><td>Player 1’s payoff in $G_b$</td><td>5</td><td>1</td></tr><tr><td>Ex ante payoff</td><td>5</td><td>3</td></tr></tbody></table></div><div class="math-display">$$\boxed{V_1=-2}.$$</div></div></details></article></div></section><nav class="example-links" aria-label="Page navigation"><a href="exercise-session-4.html">← Exercise Session 4</a><a href="imperfect-information-examples.html">Chapter 3 — Worked Examples</a><a href="#exercise-1">Back to Exercise 1 ↑</a></nav></main></div><script>
+const sidebar=document.getElementById('sidebar');
+const wrap=document.getElementById('main-wrap');
+const menu=document.getElementById('menu-toggle');
+const mobile=window.matchMedia('(max-width:900px)');
+function setSidebar(open){sidebar.classList.toggle('open',open);wrap.classList.toggle('expanded',!open);menu.setAttribute('aria-expanded',String(open));}
+setSidebar(!mobile.matches);
+menu.addEventListener('click',()=>setSidebar(!sidebar.classList.contains('open')));
+document.getElementById('sidebar-close').addEventListener('click',()=>setSidebar(false));
+document.getElementById('sidebar-shade').addEventListener('click',()=>setSidebar(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobile.matches)setSidebar(false);});
+mobile.addEventListener('change',e=>setSidebar(!e.matches));
+const questions=[...document.querySelectorAll('.exercise-group .course-question[data-progress-title]')];
+const progress=document.getElementById('chapterProgressBar');
+progress.replaceChildren();
+questions.forEach((question,i)=>{
+  const button=document.createElement('button');
+  button.className='progress-segment';button.type='button';
+  const group=question.closest('.exercise-group').querySelector('h2').textContent;
+  const label=question.dataset.progressTitle;
+  button.title=group+' — '+label;
+  button.setAttribute('aria-label',button.title);
+  button.setAttribute('aria-controls',question.id);
+  if(i && question.closest('.exercise-group')!==questions[i-1].closest('.exercise-group'))button.classList.add('progress-group-start');
+  button.addEventListener('click',()=>question.scrollIntoView({behavior:'smooth',block:'start'}));
+  progress.append(button);
+});
+function updateProgress(){
+  let current=0;
+  questions.forEach((question,i)=>{if(question.getBoundingClientRect().top<=150)current=i;});
+  [...progress.children].forEach((button,i)=>{
+    button.classList.toggle('completed',i<current);
+    button.classList.toggle('active',i===current);
+    if(i===current)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+  });
+}
+let progressFrame=0;
+function scheduleProgress(){if(!progressFrame)progressFrame=requestAnimationFrame(()=>{progressFrame=0;updateProgress();});}
+window.addEventListener('scroll',scheduleProgress,{passive:true});
+window.addEventListener('resize',scheduleProgress);
+document.addEventListener('toggle',scheduleProgress,true);
+if(window.ResizeObserver)new ResizeObserver(scheduleProgress).observe(document.querySelector('main'));
+if(window.MathJax && MathJax.startup)MathJax.startup.promise.then(scheduleProgress);
+updateProgress();
+</script></body></html>
