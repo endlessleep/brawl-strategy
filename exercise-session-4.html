@@ -1,1 +1,786 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game Theory Practice</title><meta http-equiv="refresh" content="0;url=Game_Theory_Practice.html#ch2-session2"><link rel="canonical" href="https://endlessleep.github.io/brawl-strategy/Game_Theory_Practice.html#ch2-session2"></head><body><p><a href="Game_Theory_Practice.html#ch2-session2">Open Game Theory Practice</a></p></body></html>
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GAMETHEORY — Exercise Session 4 · Dynamic Games — Extensions</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+  };
+</script>
+<script async="" id="MathJax-script" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<style>
+:root {
+  --sidebar-bg: #070d18;
+  --sidebar-width: 280px;
+  --bg: #090e17;
+  --bg-card: #0f1726;
+  --bg-deep: #060a10;
+
+  /* ── THEORY IDENTITY (CYAN / BLUE) ── */
+  --cyan: #06b6d4;
+  --cyan-bright: #38bdf8;
+  --cyan-muted: rgba(6,182,212,0.1);
+  --cyan-border: rgba(6,182,212,0.3);
+  --cyan-gradient: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+  --blue-bright: #60a5fa;
+  --blue-muted: rgba(59,130,246,0.1);
+  --blue-border: rgba(59,130,246,0.3);
+  --purple-bright: #c084fc;
+  --purple-muted: rgba(168,85,247,0.1);
+  --purple-border: rgba(168,85,247,0.3);
+  --amber-bright: #fbbf24;
+  --amber-muted: rgba(245,158,11,0.08);
+  --amber-border: rgba(245,158,11,0.3);
+  --green-bright: #34d399;
+  --green-muted: rgba(16,185,129,0.1);
+  --green-border: rgba(16,185,129,0.3);
+
+  /* ── EXAMPLES / EXERCISES IDENTITY (RED / CORAL) ── */
+  --example: #fb7185;
+  --example-muted: rgba(251,113,133,0.08);
+  --example-border: rgba(251,113,133,0.35);
+  --example-deep: rgba(251,113,133,0.15);
+
+  --text: #f8fafc;
+  --text-2: #cbd5e1;
+  --text-3: #94a3b8;
+  --text-muted: #64748b;
+  --border: rgba(255,255,255,0.07);
+  --radius: 10px;
+  --radius-lg: 16px;
+  --font: 'Outfit', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:var(--font); background:var(--bg); color:var(--text); display:flex; min-height:100vh; -webkit-font-smoothing:antialiased; }
+
+/* ── SIDEBAR ── */
+.sidebar { width:var(--sidebar-width); background:var(--sidebar-bg); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:200; transition:transform .3s ease; overflow:hidden; }
+.sidebar:not(.open) { transform:translateX(-100%); }
+.sidebar-brand { padding:22px 20px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.sidebar-brand h1 { font-size:1.25rem; font-weight:800; letter-spacing:1px; }
+.sidebar-brand h1 span { color:var(--cyan); }
+.sidebar-close { background:none; border:none; color:var(--text-3); font-size:1.4rem; cursor:pointer; }
+.sidebar-close:hover { color:var(--cyan); }
+.sidebar-nav { flex:1; overflow-y:auto; padding:12px 0; }
+.sidebar-group { display:flex; flex-direction:column; gap:2px; margin-top:6px; }
+.sidebar-group-title { padding:10px 22px 4px; font-size:0.82rem; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-3); }
+.sidebar-sublink { display:flex; align-items:center; gap:10px; padding:9px 22px 9px 36px; color:var(--text-3); text-decoration:none; font-size:0.85rem; font-weight:600; transition:all .2s; border-left:3px solid transparent; }
+.sidebar-sublink:hover { color:var(--text); background:rgba(255,255,255,0.04); }
+.sidebar-sublink.active { color:var(--cyan-bright); border-left-color:var(--cyan); background:var(--cyan-muted); }
+.sidebar-nav { display:flex; flex-direction:column; }
+.sidebar-nav > .sidebar-group, .sidebar-exercises { flex-shrink:0; }
+.sidebar-exercises { margin-top:auto; padding-top:20px; }
+.sidebar-exercises .sidebar-group-title { border-top:1px solid var(--border); padding-top:18px; }
+.sidebar-footer { padding:14px 16px; border-top:1px solid var(--border); }
+.sidebar-user { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; }
+.user-avatar { width: 44px; height: 44px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; }
+.user-dot { width:8px; height:8px; background:var(--cyan); border-radius:50%; border:2px solid var(--sidebar-bg); position:absolute; bottom:-2px; right:-2px; box-shadow:0 0 6px var(--cyan); }
+.user-info { overflow:hidden; }
+.user-name { font-size:0.82rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user-role { font-size:0.7rem; color:var(--text-muted); }
+
+/* ── TOPBAR ── */
+.topbar { height:64px; background:rgba(9,14,23,0.9); border-bottom:1px solid var(--border); backdrop-filter:blur(12px); position:sticky; top:0; z-index:100; display:flex; align-items:center; padding:0 28px; gap:16px; }
+.topbar-toggle { background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--text); width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.1rem; flex-shrink:0; transition:.2s; }
+.topbar-toggle:hover { border-color:var(--cyan-border); color:var(--cyan); }
+.topbar-breadcrumb { color:var(--text-3); font-size:0.86rem; display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.topbar-breadcrumb .sep { opacity:.4; }
+.topbar-breadcrumb strong { color:var(--text); font-weight:700; }
+
+/* ── SEGMENTED CHAPTER PROGRESS BAR ── */
+.chapter-progress-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-left: 20px;
+  padding: 0 2px;
+}
+.progress-segment {
+  flex: 1;
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.progress-segment:hover {
+  transform: scaleY(1.35);
+  filter: brightness(1.25);
+}
+.progress-segment.completed {
+  background: linear-gradient(90deg, #0284c7, #06b6d4);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.35);
+}
+.progress-segment.active {
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  border-color: rgba(167, 139, 250, 0.9);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6), 0 0 4px rgba(167, 139, 250, 0.4);
+}
+
+/* ── LAYOUT ── */
+.main-wrap { margin-left:var(--sidebar-width); flex:1; display:flex; flex-direction:column; transition:margin-left .3s; min-width:0; }
+.main-wrap.expanded { margin-left:0; }
+.main-content { padding:40px 44px 70px; max-width:920px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:32px; }
+
+/* ── PAGE TITLE ── */
+.page-title-block { border-bottom:1px solid var(--border); padding-bottom:24px; }
+.page-label { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--cyan); margin-bottom:8px; }
+.page-title-block h1 { font-size:2rem; font-weight:800; letter-spacing:-0.5px; line-height:1.15; }
+.page-title-block p { color:var(--text-3); font-size:0.95rem; margin-top:7px; }
+
+/* ── SECTION HEADER ── */
+.section-header { display:flex; align-items:center; gap:14px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-top:8px; scroll-margin-top:76px; }
+.section-label { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; padding:4px 12px; border-radius:999px; }
+.section-label.cyan { background:var(--cyan-muted); color:var(--cyan-bright); border:1px solid var(--cyan-border); }
+.section-label.blue { background:var(--blue-muted); color:var(--blue-bright); border:1px solid var(--blue-border); }
+.section-label.purple { background:var(--purple-muted); color:var(--purple-bright); border:1px solid var(--purple-border); }
+.section-label.green { background:var(--green-muted); color:var(--green-bright); border:1px solid var(--green-border); }
+.section-label.example { background:var(--example-muted); color:var(--example); border:1px solid var(--example-border); }
+.section-header h2 { font-size:1.3rem; font-weight:800; }
+
+/* ── THEORY CARDS ── */
+.concept-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; display:flex; flex-direction:column; gap:14px; position:relative; transition:transform .2s ease, border-color .2s ease; }
+.concept-card:hover { transform:translateY(-2px); border-color:var(--cyan-border); }
+.concept-card.cyan-top { border-top:3px solid var(--cyan); }
+.concept-card.blue-top { border-top:3px solid var(--blue-bright); }
+.concept-card.amber-top { border-top:3px solid var(--amber-bright); }
+.concept-card.purple-top { border-top:3px solid var(--purple-bright); }
+.concept-card.green-top { border-top:3px solid var(--green-bright); }
+
+.card-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; }
+.card-title.cyan { color:var(--cyan-bright); }
+.card-title.blue { color:var(--blue-bright); }
+.card-title.amber { color:var(--amber-bright); }
+.card-title.purple { color:var(--purple-bright); }
+.card-title.green { color:var(--green-bright); }
+.card-heading { font-size:1.05rem; font-weight:800; color:var(--text); }
+
+.body-text { font-size:0.92rem; color:var(--text-2); line-height:1.72; }
+.body-text p + p { margin-top:9px; }
+.body-text ul { margin-left:20px; margin-top:6px; display:flex; flex-direction:column; gap:4px; }
+.body-text li { line-height:1.6; }
+
+/* ── KEY NOTES ── */
+.key-note { font-size:0.9rem; color:var(--text-2); line-height:1.65; border-left:3px solid var(--cyan); padding:12px 18px; background:var(--cyan-muted); border-radius:0 var(--radius) var(--radius) 0; }
+.key-note.blue { border-left-color:var(--blue-bright); background:var(--blue-muted); }
+.key-note.amber { border-left-color:var(--amber-bright); background:var(--amber-muted); }
+.key-note.purple { border-left-color:var(--purple-bright); background:var(--purple-muted); }
+.key-note.green { border-left-color:var(--green-bright); background:var(--green-muted); }
+.key-note.red { border-left-color:var(--example); background:var(--example-muted); }
+.key-note strong { color:var(--text); font-weight:800; }
+
+/* ── MATH DISPLAYS ── */
+.math-display { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--radius); padding:14px 20px; text-align:center; margin:4px 0; overflow-x:auto; }
+.math-display.boxed { border-color:var(--cyan-border); background:var(--cyan-muted); }
+.math-display.boxed-blue { border-color:var(--blue-border); background:var(--blue-muted); }
+.math-display.boxed-purple { border-color:var(--purple-border); background:var(--purple-muted); }
+.math-display.boxed-amber { border-color:var(--amber-border); background:var(--amber-muted); }
+
+/* ── MEMORY BOX ── */
+.memory-box { background:rgba(6,182,212,0.06); border:1px solid var(--cyan-border); border-radius:var(--radius); padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.memory-box-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--cyan-bright); }
+.memory-row { display:flex; gap:16px; flex-wrap:wrap; }
+.memory-item { flex:1; min-width:140px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:8px; padding:10px 14px; }
+.memory-item .mi-label { font-size:0.78rem; font-weight:800; color:var(--cyan-bright); margin-bottom:4px; }
+.memory-item .mi-text { font-size:0.85rem; color:var(--text-2); line-height:1.5; }
+
+/* ── PRACTICAL BOX ── */
+.practical-box { background:rgba(16,185,129,0.05); border:1px solid var(--green-border); border-radius:var(--radius); padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.practical-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--green-bright); }
+
+/* ── EXAMPLE BOXES (RED / CORAL) ── */
+.example-box { background:var(--example-muted); border:1px solid var(--example-border); border-left:4px solid var(--example); border-radius:var(--radius-lg); padding:24px; display:flex; flex-direction:column; gap:14px; }
+.example-badge { display:inline-flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; padding:4px 12px; border-radius:999px; background:var(--example-deep); color:var(--example); border:1px solid var(--example-border); width:fit-content; }
+.example-context { font-size:0.92rem; color:var(--text-2); line-height:1.7; }
+.example-task { background:rgba(251,113,133,0.06); border:1px dashed var(--example-border); border-radius:8px; padding:11px 16px; font-size:0.88rem; color:var(--text); line-height:1.6; }
+.example-task strong { color:var(--example); text-transform:uppercase; font-size:0.75rem; letter-spacing:0.6px; margin-right:6px; }
+
+/* ── GAME TYPE TAGS ── */
+.tag-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+.game-tag { display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; padding:3px 10px; border-radius:999px; }
+.game-tag.cyan { background:var(--cyan-muted); color:var(--cyan-bright); border:1px solid var(--cyan-border); }
+.game-tag.amber { background:var(--amber-muted); color:var(--amber-bright); border:1px solid var(--amber-border); }
+.game-tag.red { background:var(--example-muted); color:var(--example); border:1px solid var(--example-border); }
+.game-tag.purple { background:var(--purple-muted); color:var(--purple-bright); border:1px solid var(--purple-border); }
+.game-tag.green { background:var(--green-muted); color:var(--green-bright); border:1px solid var(--green-border); }
+.game-tag.blue { background:var(--blue-muted); color:var(--blue-bright); border:1px solid var(--blue-border); }
+
+/* ── PAYOFF MATRIX ── */
+.matrix-wrap { overflow-x:auto; margin:4px 0; }
+.payoff-matrix { border-collapse:collapse; font-family:var(--font); font-size:0.9rem; min-width:280px; margin:0 auto; }
+.payoff-matrix th,.payoff-matrix td { padding:10px 18px; border:1px solid rgba(255,255,255,0.1); text-align:center; }
+.payoff-matrix th { background:rgba(255,255,255,0.03); color:var(--text-3); font-weight:700; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.4px; }
+.payoff-matrix td { background:rgba(9,14,23,0.6); color:var(--text-2); font-weight:600; }
+.payoff-matrix .row-label { color:var(--text); font-weight:700; background:rgba(255,255,255,0.02); }
+.payoff-matrix .ne-cell { background:var(--cyan-muted) !important; color:var(--cyan-bright) !important; font-weight:800; border-color:var(--cyan-border) !important; }
+
+/* ── TOGGLE & COLLAPSIBLE ── */
+.toggle-btn { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border); color:var(--text-2); font-family:var(--font); font-size:0.82rem; font-weight:700; padding:8px 16px; border-radius:999px; cursor:pointer; transition:all .2s ease; width:fit-content; }
+.toggle-btn:hover { border-color:var(--cyan-border); color:var(--cyan-bright); background:var(--cyan-muted); }
+.toggle-btn.example-toggle { border-color:var(--example-border); color:var(--example); background:var(--example-muted); }
+.toggle-btn.example-toggle:hover { border-color:var(--example); color:#fff; background:var(--example-deep); }
+.toggle-btn .arrow { font-size:0.65rem; transition:transform .25s ease; display:inline-block; }
+.toggle-btn.open .arrow { transform:rotate(180deg); }
+.collapsible { display:none; margin-top:10px; background:rgba(6,10,16,0.85); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; font-size:0.9rem; color:var(--text-2); line-height:1.7; }
+.collapsible.open { display:block; animation:fadeDown .2s ease; }
+.collapsible strong { color:var(--text); font-weight:700; }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);} }
+
+/* ── DEMO STEPS ── */
+.demo-step { display:flex; gap:14px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); }
+.demo-step:last-child { border-bottom:none; padding-bottom:0; }
+.step-num { min-width:26px; height:26px; background:var(--cyan-muted); border:1px solid var(--cyan-border); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:800; color:var(--cyan-bright); flex-shrink:0; margin-top:2px; }
+.step-num.coral { background:var(--example-deep); border-color:var(--example-border); color:var(--example); }
+.step-body { flex:1; }
+
+/* ── PROPOSITION BOX ── */
+.prop-box { background:var(--blue-muted); border:1px solid var(--blue-border); border-left:4px solid var(--blue-bright); border-radius:var(--radius-lg); padding:22px 24px; display:flex; flex-direction:column; gap:12px; }
+.prop-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--blue-bright); }
+
+/* ── COMPARISON TABLE ── */
+.comparison-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.comparison-table th { background:rgba(255,255,255,0.04); color:var(--text-3); font-weight:800; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; padding:10px 16px; border-bottom:1px solid var(--border); text-align:left; }
+.comparison-table td { padding:10px 16px; border-bottom:1px solid var(--border); color:var(--text-2); line-height:1.5; vertical-align:top; }
+.comparison-table tr:last-child td { border-bottom:none; }
+.comparison-table td:first-child { font-weight:700; color:var(--text); width:24%; }
+.comparison-table td:nth-child(2) { color:var(--cyan-bright); font-weight:600; }
+.comparison-table td:nth-child(3) { color:var(--example); font-weight:600; }
+
+/* ── IMPLICATION MAP ── */
+.impl-map { display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0; }
+.impl-node { padding:12px 24px; border-radius:var(--radius); font-weight:700; font-size:0.9rem; text-align:center; width:100%; max-width:420px; }
+.impl-node.blue { background:var(--blue-muted); border:1px solid var(--blue-border); color:var(--blue-bright); }
+.impl-node.cyan { background:var(--cyan-muted); border:1px solid var(--cyan-border); color:var(--cyan-bright); }
+.impl-node.amber { background:var(--amber-muted); border:1px solid var(--amber-border); color:var(--amber-bright); }
+.impl-node.purple { background:var(--purple-muted); border:1px solid var(--purple-border); color:var(--purple-bright); }
+.impl-arrow { color:var(--text-muted); font-size:1.4rem; line-height:1; }
+.impl-label { font-size:0.75rem; color:var(--text-muted); font-style:italic; }
+
+/* ── NOTATION TABLE ── */
+.notation-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.notation-table td { padding:8px 14px; border-bottom:1px solid var(--border); color:var(--text-2); line-height:1.5; }
+.notation-table td:first-child { font-weight:700; color:var(--cyan-bright); white-space:nowrap; padding-right:20px; width:38%; }
+.notation-table tr:last-child td { border-bottom:none; }
+
+/* ── REVISION MAP ── */
+.revision-step { display:flex; gap:16px; padding:16px 0; border-bottom:1px solid var(--border); }
+.revision-step:last-child { border-bottom:none; }
+.revision-num { min-width:38px; height:38px; background:var(--cyan-gradient); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; font-weight:800; color:#fff; flex-shrink:0; }
+.revision-body { flex:1; padding-top:4px; }
+.revision-body strong { color:var(--text); font-weight:800; }
+.revision-body p { color:var(--text-2); font-size:0.9rem; margin-top:4px; line-height:1.6; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:900px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .main-wrap { margin-left:0 !important; }
+  .main-content { padding:24px 20px 40px; }
+  .topbar { padding:0 16px; gap:12px; }
+  .topbar-breadcrumb { font-size:0.8rem; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chapter-progress-bar { margin-left:12px; gap:4px; }
+  .progress-segment { height:5px; }
+}
+@media (max-width:600px) {
+  .topbar-breadcrumb { display:none; }
+  .chapter-progress-bar { margin-left:4px; }
+}
+
+/* Continuation: retain the existing course cards, matrices and disclosures. */
+.payoff-matrix caption { font-size:.75rem; color:var(--text-3); line-height:1.5; padding:0 0 10px; caption-side:top; }
+.step-body { min-width:0; }
+.body-text, .step-body, .example-context, .key-note { overflow-wrap:break-word; }
+.notation-table { table-layout:fixed; }
+.notation-table td:first-child { white-space:normal; width:38%; }
+.notation-table td { overflow-wrap:anywhere; }
+mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; max-width:100%; padding:3px 0; }
+.br-figure { margin:18px 0 8px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+.br-figure svg { display:block; width:100%; max-width:430px; height:auto; margin:auto; }
+.br-figure figcaption { color:var(--text-3); font-size:.83rem; line-height:1.6; margin-top:10px; }
+.br-legend { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; font-size:.8rem; margin-top:8px; }
+.br-one { color:var(--cyan-bright); } .br-two { color:var(--example); } .br-ne { color:var(--amber-bright); }
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:2px solid var(--cyan-bright); outline-offset:4px; }
+@media(max-width:600px) {
+  .concept-card, .example-box, .prop-box { padding:18px 16px; }
+  .collapsible { padding:16px 12px; }
+  .section-header { align-items:flex-start; flex-wrap:wrap; gap:10px; }
+  .section-header h2 { font-size:1.2rem; }
+  .math-display { padding:12px 8px; }
+  .notation-table td { padding:8px 6px; }
+}
+
+/* Preserve the layout when long formulas and tables are opened on tablets. */
+.step-body { min-width:0; }
+.collapsible { scroll-margin-top:80px; min-width:0; }
+.topbar-breadcrumb { min-width:0; flex-shrink:1; }
+.chapter-progress-bar { min-width:60px; }
+mjx-container[display="true"] { overflow-x:auto; overflow-y:hidden; max-width:100%; padding:3px 0; }
+.notation-table { table-layout:fixed; }
+.notation-table td:first-child { white-space:normal; }
+.notation-table td { overflow-wrap:anywhere; }
+@media(max-width:900px) {
+  .main-content { min-width:0; }
+  .concept-card, .prop-box, .example-box { min-width:0; }
+}
+</style>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link rel="stylesheet" href="assets/ne-payoffs.css"/>
+<link rel="stylesheet" href="assets/sidebar-chapters.css?v=1"><link rel="stylesheet" href="assets/exercise-session-4.css?v=1"></head>
+<body>
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar open" id="sidebar">
+<div class="sidebar-brand">
+<h1>GAMETHEORY<span>.</span></h1>
+<button aria-label="Close course menu" class="sidebar-close" onclick="toggleSidebar()">✕</button>
+</div>
+<nav aria-label="Course and exercises" class="sidebar-nav"><div class="sidebar-chapter"><details class="sidebar-chapter-fold"><summary class="sidebar-group-title"><span>Chapter 1 — Static Games</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter1.html">01 — Normal Form Games &amp; Dominance</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="nash-equilibrium.html">02 — Nash Equilibrium in Pure Strategies</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="mixed-strategies.html">03 — Mixed Strategies &amp; Dominance</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="mixed-nash-equilibrium.html">04 — Nash Equilibrium in Mixed Strategies</a></div></div></details><div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-1.html">Exercise Session 1 — Pure Strategies</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-2.html">Exercise Session 2 — Mixed Strategies</a></div></div>
+<div class="sidebar-chapter"><details class="sidebar-chapter-fold" open><summary class="sidebar-group-title"><span>Chapter 2 — Dynamic Games</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter2.html">01 — Extensive Form &amp; Strategies</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-equilibria.html">02 — Nash, SPE &amp; Backward Induction</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-time.html">03 — Time &amp; Discounting</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="repeated-games.html">04 — Repeated Games</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-examples.html">Worked Examples I — Foundations</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="dynamic-time-examples.html">Worked Examples II — Time &amp; Static Moves</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="repeated-games-examples.html">Worked Examples III — Repeated Games</a></div></div></details><div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-3.html">Exercise Session 3 — Foundations</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink active" aria-current="page" href="exercise-session-4.html">Exercise Session 4 — Extensions</a></div></div>
+<div class="sidebar-chapter"><details class="sidebar-chapter-fold"><summary class="sidebar-group-title"><span>Chapter 3 — Games with Imperfect Information</span><span class="chapter-chevron" aria-hidden="true"><span class="chapter-closed">▶</span><span class="chapter-open">▼</span></span></summary><div class="sidebar-chapter-links"><div class="sidebar-group"><a class="sidebar-sublink" href="chapter3.html">01 — Decision Problems &amp; Optimal Strategies</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="bayes-nash-equilibrium.html">02 — Games &amp; Bayes-Nash Equilibrium</a></div>
+<div class="sidebar-group"><a class="sidebar-sublink" href="imperfect-information-examples.html">Worked Examples</a></div></div></details><div class="sidebar-group"><a class="sidebar-sublink" href="exercise-session-5.html">Exercise Session 5 — Games with Imperfect Information</a></div></div></nav>
+<div class="sidebar-footer">
+<div class="sidebar-user">
+<div class="user-avatar" style="background:transparent;">
+<img alt="STAR NOVA" src="images/avatar.png" style="width:100%;height:100%;border-radius:8px;object-fit:cover;"/>
+<span class="user-dot"></span>
+</div>
+<div class="user-info">
+<div class="user-name">STAR NOVA</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- ═══ MAIN ═══ -->
+<div class="main-wrap" id="main-wrap">
+<div class="topbar">
+<button aria-label="Toggle course menu" class="topbar-toggle" onclick="toggleSidebar()">☰</button>
+<div class="topbar-breadcrumb"><strong>Exercise Session 4</strong></div>
+<div aria-label="Exercise progress" class="chapter-progress-bar" id="chapterProgressBar" role="progressbar">
+<div aria-label="Subsection 1" class="progress-segment active" data-index="0"></div>
+<div aria-label="Subsection 2" class="progress-segment" data-index="1"></div>
+<div aria-label="Subsection 3" class="progress-segment" data-index="2"></div>
+<div aria-label="Subsection 4" class="progress-segment" data-index="3"></div>
+<div aria-label="Subsection 5" class="progress-segment" data-index="4"></div>
+<div aria-label="Subsection 6" class="progress-segment" data-index="5"></div>
+</div>
+</div>
+<div class="main-content"><div class="page-title-block"><div class="page-label">Exercises · Dynamic Games — Extensions</div><h1>Exercise Session 4</h1><p>Dynamic games with perfect information - Extensions</p>
+</div>
+<div class="section-header subsection-target" data-subsection="Exercise 1" id="exercise-1"><span class="section-label example">Exercise 1</span><h2>Hybrid dynamic and static game</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 1. — Hybrid dynamic and static game — Find the set of SPE of the following game.</p>
+<figure class="session4-diagram" id="hybrid-game"><div class="session4-tree-scroll" tabindex="0" role="region" aria-label="Player 1 chooses S for (2,2), or C leading to the simultaneous A/B game"><svg viewBox="0 0 620 360" style="min-width:580px" role="img" aria-labelledby="hybrid-game-title"><title id="hybrid-game-title">Player 1 chooses S for (2,2), or C leading to the simultaneous A/B game</title><circle class="decision-node" cx="230" cy="40" r="4.5"/><text x="230" y="26" text-anchor="middle" class="player">1</text><path class="edge" d="M235 40 L460 48"/><text x="345" y="30" text-anchor="middle" class="action">S</text><circle class="decision-node" cx="460" cy="48" r="4.5"/><text x="460" y="34" text-anchor="middle" class="player"></text><text x="535" y="54" text-anchor="middle" class="payoff">(2, 2)</text><path class="edge" d="M230 45 L155 200"/><text x="180" y="120" text-anchor="middle" class="action">C</text><circle class="decision-node" cx="155" cy="200" r="4.5"/><text x="155" y="186" text-anchor="middle" class="player"></text><text x="200" y="236" text-anchor="middle" class="player">A</text><text x="295" y="236" text-anchor="middle" class="player">B</text><text x="132" y="275" text-anchor="middle" class="player">A</text><text x="132" y="320" text-anchor="middle" class="player">B</text><text x="200" y="275" text-anchor="middle" class="payoff">(2, 2)</text><text x="295" y="275" text-anchor="middle" class="payoff">(1, 3)</text><text x="200" y="320" text-anchor="middle" class="payoff">(3, 1)</text><text x="295" y="320" text-anchor="middle" class="payoff">(0, 0)</text><path class="edge" d="M155 247 L155 336"/><path class="edge" d="M247 247 L247 336"/><path class="edge" d="M342 247 L342 336"/><path class="edge" d="M155 247 L342 247"/><path class="edge" d="M155 291 L342 291"/><path class="edge" d="M155 336 L342 336"/></svg></div><figcaption>Payoffs: (Player 1, Player 2). After C, both players choose simultaneously.</figcaption></figure>
+</div></div>
+<div class="example-box" id="ex1"><button class="toggle-btn example-toggle" type="button" aria-controls="ex1-solution" aria-expanded="false" data-label="Correction — Backward induction" onclick="toggle(this,'ex1-solution')"><span class="toggle-label">Show Correction — Backward induction</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex1-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Small subgame — pure equilibria</strong><div class="body-text"><div class="matrix-wrap"><table class="payoff-matrix" id="hybrid-best-responses"><thead><tr><th>1 / 2</th><th>A</th><th>B</th></tr></thead><tbody><tr><th class="row-label">A</th><td>(2, 2)</td><td>(<u>1</u>, <u>3</u>)</td></tr><tr><th class="row-label">B</th><td>(<u>3</u>, <u>1</u>)</td><td>(0, 0)</td></tr></tbody></table></div><p>Underlined payoffs are best responses. Against $A$, each player chooses $B$ because $3&gt;2$. Against $B$, each chooses $A$ because $1&gt;0$. Thus the pure NE are $(A,B)$ and $(B,A)$.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Small subgame — indifference</strong><div class="body-text"><div class="math-display">$$\sigma_1=pA+(1-p)B,\qquad\sigma_2=qA+(1-q)B.$$</div><p>$p$ and $q$ are the respective probabilities of playing $A$. If both actions belong to a player’s support, they must give the same payoff:</p>
+<div class="math-display">$$\begin{aligned}p\in(0,1)&amp;\Rightarrow g_1(A,\sigma_2)=g_1(B,\sigma_2)\\&amp;\iff2q+1(1-q)=3q+0(1-q)\\&amp;\iff1+q=3q\iff q=\tfrac12.\\q\in(0,1)&amp;\Rightarrow2p+1(1-p)=3p\iff p=\tfrac12.\end{aligned}$$</div><p>Candidate: $(\frac12A+\frac12B,\frac12A+\frac12B)$. Both probabilities are interior and both actions are best responses. There is no unused action to check. A singleton support for one player forces the other to play a pure best response, so there is no additional equilibrium.</p>
+<div class="math-display">$$\boxed{NE_{\mathrm{continuation}}^{(p,q)}=\{(1,0),(0,1),(\tfrac12,\tfrac12)\}.}$$</div>
+<div class="math-display">$$\begin{array}{ccc}(1,0)&amp;(0,1)&amp;(\tfrac12,\tfrac12)\\\downarrow&amp;\downarrow&amp;\downarrow\\(1,3)&amp;(3,1)&amp;(\tfrac32,\tfrac32)\end{array}$$</div>
+<div class="math-display">$$(1,0)\leftrightarrow(A,B),\quad(0,1)\leftrightarrow(B,A),\quad(\tfrac12,\tfrac12)\leftrightarrow(\tfrac12A+\tfrac12B,\tfrac12A+\tfrac12B).$$</div><p>At the mixed equilibrium, $g_1=2(1/2)+1(1/2)=3/2$; by symmetry, $g_2=3/2$.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Big subgame — compare with stopping</strong><div class="body-text"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Continuation NE</th><th>Player 1 compares</th><th>Root action</th></tr></thead><tbody><tr><td>$(A,B)$</td><td>$2>1$</td><td>$S$</td></tr><tr><td>$(B,A)$</td><td>$3>2$</td><td>$C$</td></tr><tr><td>Both mix equally</td><td>$2>3/2$</td><td>$S$</td></tr></tbody></table></div><p>All three comparisons are strict, so Player 1 does not mix at the root.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Complete SPE</strong><div class="body-text"><div class="math-display">$$\boxed{SPE=\left\{(SA,B),(CB,A),\left(\left(S,\tfrac12A+\tfrac12B\right),\tfrac12A+\tfrac12B\right)\right\}.}$$</div><p>$SA$ means Stop at the root and play $A$ if the continuation is reached. $CB$ means Continue, then play $B$. Even after stopping, the complete strategies specify a Nash equilibrium in the off-path continuation game.</p>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>SPE</th><th>Realized outcome</th><th>Payoffs</th></tr></thead><tbody><tr><td>$(SA,B)$</td><td>Stop</td><td>$(2,2)$</td></tr><tr><td>$(CB,A)$</td><td>Continue, then $(B,A)$</td><td>$(3,1)$</td></tr><tr><td>Mixed continuation SPE</td><td>Stop</td><td>$(2,2)$</td></tr></tbody></table></div></div></div></div></div></div>
+<div class="section-header subsection-target" data-subsection="Exercise 2" id="exercise-2"><span class="section-label example">Exercise 2</span><h2>Bargaining game.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 2. — Bargaining game. — Consider a situation where two player bargain over the sharing of one dollar, over an infinite horizon. Both players discount the future at the same exponential rate $\delta\in(0,1)$. In each odd period $t$:</p>
+<ul><li>Player 1 proposes a split $x\in[0,1]$ for himself, $1-x$ for player 2).</li><li>Player 2 responds whether to accept or reject this offer. If she accepts, the game ends. If she rejects, the game goes to period the next period $t+1$.</li></ul><p>In even periods, everything is the same, except that the two roles are reversed: player 2 is the proposer and player 1 is the responder.</p>
+</div></div>
+<div class="example-box" id="ex2-q1"><div class="example-task">1) Write this situation as an extensive form game (at least the two first periods).</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex2-q1-solution" aria-expanded="false" data-label="Correction — Q1" onclick="toggle(this,'ex2-q1-solution')"><span class="toggle-label">Show Correction — Q1</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex2-q1-solution"><figure class="session4-diagram" id="bargaining-timeline"><div class="session4-tree-scroll" tabindex="0" role="region" aria-label="Alternating offers through periods 1, 2 and 3, with two continuous-choice fans"><svg viewBox="0 0 1110 390" style="min-width:1020px" role="img" aria-labelledby="bargaining-timeline-title"><title id="bargaining-timeline-title">Alternating offers through periods 1, 2 and 3, with two continuous-choice fans</title><path class="edge" d="M30 45 L1080 45"/><path class="edge" stroke-dasharray="3 5" d="M450 25V365"/><path class="edge" stroke-dasharray="3 5" d="M900 25V365"/><text x="230" y="29" text-anchor="middle" class="player">t = 1</text><text x="670" y="29" text-anchor="middle" class="player">t = 2</text><text x="1000" y="29" text-anchor="middle" class="player">t = 3</text><path class="fan" d="M50 210 L190 110 Q300 210 190 310 Z"/><circle class="decision-node" cx="50" cy="210" r="4.5"/><text x="50" y="196" text-anchor="middle" class="player">1</text><text x="190" y="94" text-anchor="middle" class="">1</text><text x="190" y="330" text-anchor="middle" class="">0</text><text x="170" y="187" text-anchor="middle" class="action">(x₁, x₂)</text><path class="edge" d="M56 210 L300 230"/><circle class="decision-node" cx="300" cy="230" r="4.5"/><text x="300" y="216" text-anchor="middle" class="player">2</text><path class="edge" d="M305 235 L400 330"/><text x="347" y="291" text-anchor="middle" class="action">A</text><text x="400" y="354" text-anchor="middle" class="payoff">(x₁, x₂)</text><path class="edge" d="M305 224 L492 210"/><text x="400.0" y="202" text-anchor="middle" class="action">R</text><path class="fan" d="M500 210 L640 110 Q750 210 640 310 Z"/><circle class="decision-node" cx="500" cy="210" r="4.5"/><text x="500" y="196" text-anchor="middle" class="player">2</text><text x="640" y="94" text-anchor="middle" class="">1</text><text x="640" y="330" text-anchor="middle" class="">0</text><text x="620" y="187" text-anchor="middle" class="action">(y₁, y₂)</text><path class="edge" d="M506 210 L750 230"/><circle class="decision-node" cx="750" cy="230" r="4.5"/><text x="750" y="216" text-anchor="middle" class="player">1</text><path class="edge" d="M755 235 L850 330"/><text x="797" y="291" text-anchor="middle" class="action">A</text><text x="850" y="354" text-anchor="middle" class="payoff">(y₁, y₂)</text><path class="edge" d="M755 224 L972 210"/><text x="865.0" y="202" text-anchor="middle" class="action">R</text><circle class="decision-node" cx="980" cy="210" r="4.5"/><text x="980" y="196" text-anchor="middle" class="player">1</text><text x="1040" y="215" text-anchor="middle" class="payoff">…</text></svg></div><figcaption>Each curved fan represents all offers, not two choices. The response node is representative: there is a separate node after every offer. Allocations are in (Player 1, Player 2) order, with x₁+x₂=1 and y₁+y₂=1. Discounting is applied when evaluating payoffs. Scroll horizontally to follow the timeline.</figcaption></figure>
+<p>Acceptance ends bargaining. Rejection switches the roles next period. At period $t$, an agreed allocation $(z_1,z_2)$ has date-1 value $\delta^{t-1}(z_1,z_2)$, apart from any common normalization factor.</p>
+</div></div>
+<div class="example-box" id="ex2-q2"><div class="example-task"><p>2) Consider the following strategy profile $(\sigma_1,\sigma_2)$:</p>
+<ul><li>In any period, after any history, the proposer proposes the split $\frac{1}{1+\delta}$ for herself, and $\frac{\delta}{1+\delta}$ for the responder.</li><li>In any period, after any history, the responder accepts the proposed split if it gives her at least $\frac{\delta}{1+\delta}$, rejects otherwise.</li></ul><p>Prove that this is a SPE.</p>
+</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex2-q2-solution" aria-expanded="false" data-label="Correction — Q2" onclick="toggle(this,'ex2-q2-solution')"><span class="toggle-label">Show Correction — Q2</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex2-q2-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Check one-shot deviations after every history</strong><div class="body-text"><p>There is no final period from which to start backward induction. Use the one-shot deviation principle: change one decision, then return to the prescribed strategy. Values below are measured at the current period $t$, without a common positive normalization factor.</p>
+<div class="math-display">$$\frac1{1+\delta}+\frac\delta{1+\delta}=1.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Player 1 proposes — keep less</strong><div class="body-text"><p>At an odd period, the prescribed offer gives Player 1 $1/(1+\delta)$. Consider a different split $(x_1^{\prime},x_2^{\prime})$ with sum $1$. If she keeps less:</p>
+<div class="math-display">$$x_1^{\prime}&lt;\frac1{1+\delta}\Rightarrow x_2^{\prime}=1-x_1^{\prime}>\frac\delta{1+\delta}.$$</div><p>Player 2 accepts, following her fixed response rule. Therefore:</p>
+<div class="math-display">$$g_{1,t}(\sigma_1^{\prime},\sigma_2)=x_1^{\prime}&lt;\frac1{1+\delta}=g_{1,t}(\sigma_1,\sigma_2).$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Player 1 proposes — keep more</strong><div class="body-text"><div class="math-display">$$x_1^{\prime}>\frac1{1+\delta}\Rightarrow x_2^{\prime}&lt;\frac\delta{1+\delta}.$$</div><p>Player 2 rejects and proposes next period. Returning to the prescribed strategy, she offers $(\delta/(1+\delta),1/(1+\delta))$ in player order. Player 1 accepts. Her payoff is delayed by one period:</p>
+<div class="math-display">$$g_{1,t}(\sigma_1^{\prime},\sigma_2)=\delta\frac\delta{1+\delta}=\frac{\delta^2}{1+\delta}&lt;\frac1{1+\delta},\qquad0&lt;\delta&lt;1.$$</div><p>Neither a smaller nor a larger proposed own share is profitable. Keeping exactly $1/(1+\delta)$ reproduces the prescribed split.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">4</div>
+<div class="step-body"><strong>Player 2 responds — compare any offer with rejection</strong><div class="body-text"><p>Let $x_2$ be the amount offered at any response node, including an off-path offer. Acceptance gives $x_2$ now. Rejection makes Player 2 the next proposer:</p>
+<div class="math-display">$$\boxed{V_{\mathrm{reject}}=\delta\frac1{1+\delta}=\frac\delta{1+\delta}.}$$</div>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Offer</th><th>Comparison at this node</th><th>Optimal response</th></tr></thead><tbody><tr><td>$x_2>\delta/(1+\delta)$</td><td>Accepting gives strictly more</td><td>Accept</td></tr><tr><td>$x_2=\delta/(1+\delta)$</td><td>Both give the same payoff</td><td>Accept is optimal</td></tr><tr><td>$x_2&lt;\delta/(1+\delta)$</td><td>Rejecting gives strictly more</td><td>Reject</td></tr></tbody></table></div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The equality holds only at the threshold. For an offer above it, acceptance is strictly better. This comparison covers all off-path offers, not only the equilibrium offer.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Apply symmetry</strong><div class="body-text"><p>In even periods the same comparisons hold with the players’ roles reversed. There is no profitable one-shot deviation after any history, so:</p>
+<div class="math-display">$$\boxed{(\sigma_1,\sigma_2)\text{ is a SPE}.}$$</div><p>This verifies the proposed profile; it is not a proof that all SPE are unique.</p>
+</div></div></div></div></div>
+<div class="example-box" id="ex2-q3"><div class="example-task">3) Describe the outcome of the game under this strategy profile. Comment.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex2-q3-solution" aria-expanded="false" data-label="Correction — Q3" onclick="toggle(this,'ex2-q3-solution')"><span class="toggle-label">Show Correction — Q3</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex2-q3-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Immediate agreement</strong><div class="body-text"><p>In period 1, Player 1 proposes the prescribed split. Player 2 accepts the threshold offer, so bargaining ends immediately:</p>
+<div class="math-display">$$\boxed{g=\left(\frac1{1+\delta},\frac\delta{1+\delta}\right).}$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>First-mover advantage</strong><div class="body-text"><div class="math-display">$$0&lt;\delta&lt;1\Rightarrow\frac1{1+\delta}>\frac\delta{1+\delta},\qquad\frac1{1+\delta}-\frac\delta{1+\delta}=\frac{1-\delta}{1+\delta}.$$</div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The first-mover inequality must point to the right: the proposer’s share is larger. The reverse inequality is a typo.</div><p>A more impatient responder values agreement next period less. The first proposer can therefore offer a smaller share. As $\delta$ decreases, the difference between their shares increases.</p>
+<div class="math-display">$$\delta\to1:\quad g\to(\tfrac12,\tfrac12),\qquad\delta\to0:\quad g\to(1,0).$$</div></div></div></div></div></div>
+<div class="section-header subsection-target" data-subsection="Exercise 3" id="exercise-3"><span class="section-label example">Exercise 3</span><h2>2-repeated game.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 3. — 2-repeated game. —</p>
+<div class="matrix-wrap"><table class="payoff-matrix" id="ex3-stage-game"><thead><tr><th>1 / 2</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><th class="row-label">A</th><td>(1, 1)</td><td>(0, 0)</td><td>(4, 0)</td></tr><tr><th class="row-label">B</th><td>(0, 0)</td><td>(2, 2)</td><td>(0, 0)</td></tr><tr><th class="row-label">C</th><td>(0, 4)</td><td>(0, 0)</td><td>(3, 3)</td></tr></tbody></table></div></div></div>
+<div class="example-box" id="ex3-q1"><div class="example-task">1) Find the NE of this game.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex3-q1-solution" aria-expanded="false" data-label="Correction — Q1" onclick="toggle(this,'ex3-q1-solution')"><span class="toggle-label">Show Correction — Q1</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex3-q1-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Eliminate C using a mixture</strong><div class="body-text"><p>Consider $s_i=\frac9{10}A+\frac1{10}B$. Compare it with $C$ against each pure action:</p>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Opponent plays</th><th>Payoff from C</th><th>Payoff from the mixture</th></tr></thead><tbody><tr><td>$A$</td><td>$0$</td><td>$\frac9{10}>0$</td></tr><tr><td>$B$</td><td>$0$</td><td>$\frac2{10}>0$</td></tr><tr><td>$C$</td><td>$3$</td><td>$\frac{36}{10}>3$</td></tr></tbody></table></div><p>The mixture strictly dominates $C$. By symmetry this holds for both players. Checking pure opponent actions suffices because expected payoffs are linear. No single pure action strictly dominates $C$, but this mixture does. Hence $C$ has probability zero in every stage-game NE.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Reduced game and supports</strong><div class="body-text"><div class="matrix-wrap"><table class="payoff-matrix" id="ex3-reduced"><thead><tr><th>1 / 2</th><th>A</th><th>B</th></tr></thead><tbody><tr><th class="row-label">A</th><td>(<u>1</u>, <u>1</u>)</td><td>(0, 0)</td></tr><tr><th class="row-label">B</th><td>(0, 0)</td><td>(<u>2</u>, <u>2</u>)</td></tr></tbody></table></div><p>The singleton supports give $(A,A)$ and $(B,B)$. If either player is pure, the other has a unique pure best response. The only remaining case has both supports equal to $\{A,B\}$. Let $p=\Pr_1(A)$ and $q=\Pr_2(A)$:</p>
+<div class="math-display">$$\sigma_1=pA+(1-p)B,\qquad\sigma_2=qA+(1-q)B.$$</div>
+<div class="math-display">$$\begin{aligned}p\in(0,1)&amp;\Rightarrow g_1(A,\sigma_2)=g_1(B,\sigma_2)\\&amp;\iff q=2(1-q)\iff q=2-2q\iff3q=2\iff q=\tfrac23.\\q\in(0,1)&amp;\Rightarrow p=2(1-p)\iff p=\tfrac23.\end{aligned}$$</div><p>Candidate: $(\frac23A+\frac13B,\frac23A+\frac13B)$. The unused action $C$ gives $0$, below $2/3$, so it is not a profitable deviation.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Final NE and payoffs</strong><div class="body-text"><div class="math-display">$$\boxed{NE^{(p,q)}=\{(1,1),(0,0),(\tfrac23,\tfrac23)\}.}$$</div>
+<div class="math-display">$$\begin{array}{ccc}(1,1)&amp;(0,0)&amp;(\tfrac23,\tfrac23)\\\downarrow&amp;\downarrow&amp;\downarrow\\(1,1)&amp;(2,2)&amp;(\tfrac23,\tfrac23)\end{array}$$</div>
+<div class="math-display">$$\begin{aligned}(1,1)&amp;\leftrightarrow(A,A),\\(0,0)&amp;\leftrightarrow(B,B),\\(\tfrac23,\tfrac23)&amp;\leftrightarrow(\tfrac23A+\tfrac13B,\tfrac23A+\tfrac13B).\end{aligned}$$</div><p>Coordinates refer to the reduced game. In the original order $(A,B,C)$, the mixed NE has vector $(2/3,1/3,0)$ for each player. The largest stage-game NE payoff is $2$ for either player.</p>
+</div></div></div></div></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>2) Consider the 2-repeated game with no discount.</p>
+</div></div>
+<div class="example-box" id="ex3-q2a"><div class="example-task">(a) Compute the number of pure strategies.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex3-q2a-solution" aria-expanded="false" data-label="Correction — Q2(a)" onclick="toggle(this,'ex3-q2a-solution')"><span class="toggle-label">Show Correction — Q2(a)</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex3-q2a-solution"><p>A pure strategy specifies one action in period 1, then one action after each possible period-1 history. Each player has three actions, so there are $3\times3=9$ possible histories:</p>
+<div class="math-display">$$\begin{array}{ccc}(A,A)&amp;(A,B)&amp;(A,C)\\(B,A)&amp;(B,B)&amp;(B,C)\\(C,A)&amp;(C,B)&amp;(C,C)\end{array}$$</div><p>There are $1+9=10$ decision situations, with three choices at each:</p>
+<div class="math-display">$$\boxed{|S_i|=3\times3^9=3^{10}=59049\quad\text{per player}.}$$</div><p>This counts strategies, not strategy profiles. Keep $C$ in the repeated-game action sets: an action can affect future play, and $C$ will be played initially in the next construction.</p>
+</div></div>
+<div class="example-box" id="ex3-q2b"><div class="example-task">(b) Show that there exists a SPE in pure strategies which gives to at least one player an average payoff that is strictly higher to all the NE payoffs of the stage game.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex3-q2b-solution" aria-expanded="false" data-label="Correction — Q2(b)" onclick="toggle(this,'ex3-q2b-solution')"><span class="toggle-label">Show Correction — Q2(b)</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex3-q2b-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Specify a complete strategy</strong><div class="body-text"><div class="math-display">$$\sigma_i^1=C,\qquad\sigma_i^2(h^1)=\begin{cases}B,&amp;h^1=(C,C),\\A,&amp;\text{otherwise}.\end{cases}$$</div><p>Playing $(C,C)$ earns the continuation equilibrium $(B,B)$. Any other history leads to $(A,A)$.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Calculate the equilibrium payoff</strong><div class="body-text"><div class="math-display">$$(C,C)\longrightarrow(B,B),\qquad\boxed{g=(\tfrac52,\tfrac52)},\quad\frac{3+2}{2}=\frac52>2.$$</div><p>Both players receive more than every stage-game NE payoff.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Check deviations while the opponent follows the strategy</strong><div class="body-text"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Own period-1 action</th><th>Current payoff</th><th>Best period-2 payoff</th><th>Average</th></tr></thead><tbody><tr><td>$C$</td><td>$3$</td><td>$2$</td><td>$5/2$</td></tr><tr><td>$A$</td><td>$4$</td><td>$1$</td><td>$5/2$</td></tr><tr><td>$B$</td><td>$0$</td><td>$1$</td><td>$1/2$</td></tr></tbody></table></div>
+<div class="math-display">$$\frac{4+1}{2}=\frac{3+2}{2}=\frac52.$$</div><p>Choosing $A$ gains $1$ now but loses $1$ next period. Even choosing the best period-2 response cannot improve the total. Keeping $C$ gives at most $2$ in the final period.</p>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The deviation payoff is at most $5/2$, not strictly less: choosing $A$ gives equality. NE and SPE exclude strictly profitable deviations; indifference is allowed.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Check every final-period subgame</strong><div class="body-text"><p>After $(C,C)$, $(B,B)$ is a stage-game NE. After every other history, $(A,A)$ is a stage-game NE. Both rewards and punishments are credible, including off the equilibrium path.</p>
+<div class="math-display">$$\boxed{\sigma\text{ is a SPE of }G_2.}$$</div><p>The action $C$ is dominated in the one-period game, but its effect on future play makes it optimal here.</p>
+</div></div></div></div></div>
+<div class="section-header subsection-target" data-subsection="Exercise 4" id="exercise-4"><span class="section-label example">Exercise 4</span><h2>Increasing the number of stages.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 4. — Increasing the number of stages. —</p>
+<div class="matrix-wrap"><table class="payoff-matrix" id="ex4-stage-game"><thead><tr><th>1 / 2</th><th>L</th><th>M</th><th>R</th></tr></thead><tbody><tr><th class="row-label">L</th><td>(1, 1)</td><td>(7, 0)</td><td>(1, 0)</td></tr><tr><th class="row-label">M</th><td>(0, 7)</td><td>(4, 4)</td><td>(0, 0)</td></tr><tr><th class="row-label">R</th><td>(0, 1)</td><td>(0, 0)</td><td>(3, 3)</td></tr></tbody></table></div></div></div>
+<div class="example-box" id="ex4-q1"><div class="example-task">1) Consider the 2-repeated game with no discount. Does there exist a SPE in pure strategies where $(M,M)$ is played in the first period?</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex4-q1-solution" aria-expanded="false" data-label="Correction — Q1" onclick="toggle(this,'ex4-q1-solution')"><span class="toggle-label">Show Correction — Q1</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex4-q1-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Find the possible final-period equilibria</strong><div class="body-text"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Opponent plays</th><th>Payoff from L</th><th>Payoff from M</th></tr></thead><tbody><tr><td>$L$</td><td>$1$</td><td>$0$</td></tr><tr><td>$M$</td><td>$7$</td><td>$4$</td></tr><tr><td>$R$</td><td>$1$</td><td>$0$</td></tr></tbody></table></div><p>$L$ strictly dominates $M$ for either player. The reduced matrix is:</p>
+<div class="matrix-wrap"><table class="payoff-matrix" id="ex4-reduced"><thead><tr><th>1 / 2</th><th>L</th><th>R</th></tr></thead><tbody><tr><th class="row-label">L</th><td>(<u>1</u>, <u>1</u>)</td><td>(1, 0)</td></tr><tr><th class="row-label">R</th><td>(0, 1)</td><td>(<u>3</u>, <u>3</u>)</td></tr></tbody></table></div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The second pure equilibrium is $(R,R)$, not $(M,M)$: a strictly dominated action cannot be used in a stage-game NE.</div><p>For completeness, let $p=\Pr_1(L)$, $q=\Pr_2(L)$ in the reduced game. The two singleton-support equilibria are $(L,L)$ and $(R,R)$. Full supports require:</p>
+<div class="math-display">$$g_1(L,\sigma_2)=q+(1-q)=1=3(1-q)=g_1(R,\sigma_2)\iff q=\tfrac23,\quad p=\tfrac23.$$</div><p>The mixed candidate is $(\frac23L+\frac13R,\frac23L+\frac13R)$. The unused $M$ gives $0&lt;1$, so this is an NE.</p>
+<div class="math-display">$$\boxed{NE^{(p,q)}=\{(1,1),(0,0),(\tfrac23,\tfrac23)\}.}$$</div>
+<div class="math-display">$$\begin{array}{ccc}(1,1)&amp;(0,0)&amp;(\tfrac23,\tfrac23)\\\downarrow&amp;\downarrow&amp;\downarrow\\(1,1)&amp;(3,3)&amp;(1,1)\end{array}$$</div>
+<div class="math-display">$$\begin{aligned}(1,1)&amp;\leftrightarrow(L,L),\\(0,0)&amp;\leftrightarrow(R,R),\\(\tfrac23,\tfrac23)&amp;\leftrightarrow(\tfrac23L+\tfrac13R,\tfrac23L+\tfrac13R).\end{aligned}$$</div><p>In original $(L,M,R)$ order, each mixed vector is $(2/3,0,1/3)$. The question asks for pure SPE, so the final-period continuation must be $(L,L)$ or $(R,R)$.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Bound cooperation and deviation payoffs</strong><div class="body-text"><p>Suppose both play $M$ initially. Cooperation gives $4$ now and at most $3$ next period. A unilateral deviation to $L$, with the opponent still at $M$, gives $7$ now and at least $1$ next period:</p>
+<div class="math-display">$$V_{\mathrm{cooperate}}\leq\frac{4+3}{2}=\frac72&lt;4=\frac{7+1}{2}\leq V_{\mathrm{deviate}}.$$</div><p>Even the best pure continuation reward cannot outweigh the weakest pure continuation punishment. These bounds cover every possible pure continuation plan.</p>
+<div class="math-display">$$\boxed{\text{No pure SPE of }G_2\text{ plays }(M,M)\text{ initially}.}$$</div></div></div></div></div></div>
+<div class="example-box" id="ex4-q2"><div class="example-task">2) Same question in the 3-repeated game.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex4-q2-solution" aria-expanded="false" data-label="Correction — Q2" onclick="toggle(this,'ex4-q2-solution')"><span class="toggle-label">Show Correction — Q2</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex4-q2-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Specify the strategy after every history</strong><div class="body-text"><div class="math-display">$$\sigma_i^1=M,\qquad\sigma_i^2(h^1)=\begin{cases}R,&amp;h^1=(M,M),\\L,&amp;h^1\ne(M,M),\end{cases}$$</div>
+<div class="math-display">$$\sigma_i^3(h^2)=\begin{cases}R,&amp;h^2=((M,M),(R,R)),\\L,&amp;\text{otherwise}.\end{cases}$$</div><p>Any deviation moves the players to $(L,L)$ for the remaining periods. On path:</p>
+<div class="math-display">$$(M,M)\longrightarrow(R,R)\longrightarrow(R,R),\qquad g_i=\frac{4+3+3}{3}=\boxed{\frac{10}{3}}.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>On path — period 1</strong><div class="body-text"><p>Keep the other player’s strategy fixed. The best immediate deviation against $M$ is $L$, giving $7$. It leads to payoff $1$ in each remaining period:</p>
+<div class="math-display">$$\frac{7+1+1}{3}=3&lt;\frac{10}{3}.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>On path — period 2</strong><div class="body-text"><p>After $(M,M)$, compliance gives $(3+3)/2=3$. Any current payoff against $R$ is at most $3$, while a deviation triggers $1$ next period. Thus a sufficient bound is:</p>
+<div class="math-display">$$V_{\mathrm{deviate}}\leq\frac{3+1}{2}=2&lt;3.$$</div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The value $3$ is an upper bound, not the exact payoff of a deviation. The actual deviations are:</div>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Deviate to</th><th>Current payoff against R</th><th>Next payoff</th><th>Continuation average</th></tr></thead><tbody><tr><td>$L$</td><td>$1$</td><td>$1$</td><td>$1$</td></tr><tr><td>$M$</td><td>$0$</td><td>$1$</td><td>$1/2$</td></tr></tbody></table></div>
+<div class="math-display">$$\max V_{\mathrm{actual\ deviation}}=\frac{1+1}{2}=1&lt;3.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">4</div>
+<div class="step-body"><strong>Off path — period 2</strong><div class="body-text"><p>After $h^1\ne(M,M)$, both players choose $L$ in both remaining periods. Deviating to $M$ or $R$ gives $0$ now; the last-period payoff remains $1$:</p>
+<div class="math-display">$$\frac{0+1}{2}=\frac12&lt;1=\frac{1+1}{2}.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">5</div>
+<div class="step-body"><strong>Period 3 — all histories</strong><div class="body-text"><p>On the prescribed path the final profile is $(R,R)$. After any other history it is $(L,L)$. Both are stage-game NE, so neither player can profitably deviate in the final period.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Conclusion</strong><div class="body-text"><div class="math-display">$$\boxed{\sigma\text{ is a SPE of }G_3.}$$</div>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th></th><th>Two periods</th><th>Three periods</th></tr></thead><tbody><tr><td>Initial payoff from M</td><td>$4$</td><td>$4$</td></tr><tr><td>Best immediate deviation</td><td>$7$</td><td>$7$</td></tr><tr><td>Future periods available</td><td>$1$</td><td>$2$</td></tr><tr><td>Pure SPE with initial (M,M)?</td><td>No</td><td>Yes</td></tr></tbody></table></div><p>With two future periods, the loss of credible continuation rewards is large enough to deter the immediate deviation.</p>
+</div></div></div></div></div>
+<div class="section-header subsection-target" data-subsection="Exercise 5" id="exercise-5"><span class="section-label example">Exercise 5</span><h2>The carrot and the stick.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 5. — The carrot and the stick. —</p>
+<div class="matrix-wrap"><table class="payoff-matrix" id="ex5-stage-game"><thead><tr><th>1 / 2</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><th class="row-label">A</th><td>(2, 2)</td><td>(2, 1)</td><td>(0, 0)</td></tr><tr><th class="row-label">B</th><td>(1, 2)</td><td>(1, 1)</td><td>(-1, 0)</td></tr><tr><th class="row-label">C</th><td>(0, 0)</td><td>(0, -1)</td><td>(-1, -1)</td></tr></tbody></table></div></div></div>
+<div class="example-box" id="ex5-q1"><div class="example-task">1) Consider the $T$-repeated game with any discount factor. Find the SPE.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex5-q1-solution" aria-expanded="false" data-label="Correction — Q1" onclick="toggle(this,'ex5-q1-solution')"><span class="toggle-label">Show Correction — Q1</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex5-q1-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Stage-game dominance</strong><div class="body-text"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Opponent plays</th><th>Own payoff from A</th><th>Own payoff from B</th><th>Own payoff from C</th></tr></thead><tbody><tr><td>$A$</td><td>$2$</td><td>$1$</td><td>$0$</td></tr><tr><td>$B$</td><td>$2$</td><td>$1$</td><td>$0$</td></tr><tr><td>$C$</td><td>$0$</td><td>$-1$</td><td>$-1$</td></tr></tbody></table></div><p>$A$ gives strictly more than both other actions in every column. Player 2 has the symmetric comparisons. Therefore:</p>
+<div class="math-display">$$\boxed{NE(G_1)=\{(A,A)\}.}$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Backward induction</strong><div class="body-text"><p>At period $T$, after every history, both players must play $A$. At period $T-1$, this final-period behavior is fixed whatever the current actions. In ordinary discounted continuation values, every current payoff receives the same addition $2\delta$. Adding the same amount does not change best responses, so both choose $A$ again. Repeat down to period 1.</p>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The future stage payoff is $2$, not $1$. Its contribution one period earlier is $2\delta$ before normalization.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Complete finite-game SPE</strong><div class="body-text"><div class="math-display">$$\boxed{\sigma_i^t(h^{t-1})=A\quad\forall i,t,h^{t-1}.}$$</div><p>Under the usual finite-horizon convention with positive period weights, this is the unique SPE. The strategy prescribes $A$ in every period after every possible history, not just on the equilibrium path.</p>
+</div></div></div></div></div>
+<div class="example-box" id="ex5-q2"><div class="example-task"><p>2) Consider the $\infty$-repeated game, with discount factor $\delta\in(0,1)$.</p>
+<p>Consider the following strategy $\sigma_i$:</p>
+<ol type="I"><li>Play $B$ in every period, until potentially a player deviates.</li><li>If a player deviated from $B$ in the previous period, play $C$ for one period. Then:<ol type="a"><li>If all players just played $C$ in the previous period, go back to I..</li><li>I a player deviated from $C$ in the previous period, stay in II..</li></ol></li></ol><p>Find conditions on $\delta$ under which the strategy profile $(\sigma_1,\sigma_2)$ is a SPE.</p>
+</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex5-q2-solution" aria-expanded="false" data-label="Correction — Q2" onclick="toggle(this,'ex5-q2-solution')"><span class="toggle-label">Show Correction — Q2</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex5-q2-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Track the two regimes</strong><div class="body-text"><p>In Regime I both players choose $B$. Compliance keeps the game in I; any deviation moves it to II. In Regime II both choose $C$. Compliance returns to I next period; a deviation keeps the game in II.</p>
+<figure class="session4-diagram" id="carrot-stick-regimes"><div class="session4-tree-scroll" tabindex="0" role="region" aria-label="Two regimes, with compliance and deviation transitions in both directions"><svg viewBox="0 0 750 285" style="min-width:650px" role="img" aria-labelledby="carrot-stick-regimes-title"><title id="carrot-stick-regimes-title">Two regimes, with compliance and deviation transitions in both directions</title><defs><marker id="regime-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><rect class="state" x="70" y="110" width="180" height="88" rx="14"/><text x="160" y="143" text-anchor="middle" class="player">Regime I</text><text x="160" y="175" text-anchor="middle" class="">Play (B, B)</text><rect class="state" x="500" y="110" width="180" height="88" rx="14"/><text x="590" y="143" text-anchor="middle" class="player">Regime II</text><text x="590" y="175" text-anchor="middle" class="">Play (C, C)</text><path class="edge" d="M250 133 Q375 67 500 133" marker-end="url(#regime-arrow)"/><text x="375" y="62" text-anchor="middle" class="">Deviation from B</text><path class="edge" d="M500 181 Q375 247 250 181" marker-end="url(#regime-arrow)"/><text x="375" y="257" text-anchor="middle" class="">Both play C</text><path class="edge" d="M106 110 C35 12 235 12 214 110" marker-end="url(#regime-arrow)"/><text x="158" y="26" text-anchor="middle" class="">Both play B</text><path class="edge" d="M535 110 C465 12 665 12 644 110" marker-end="url(#regime-arrow)"/><text x="590" y="26" text-anchor="middle" class="">Deviation from C</text></svg></div><figcaption>Additional explanation — punishment lasts one period when both players comply; a deviation during punishment prolongs it.</figcaption></figure>
+<p>For a one-shot deviation, change the current action and then follow the strategy again. Payoffs use the normalization:</p>
+<div class="math-display">$$(1-\delta)\sum_{k=0}^{\infty}\delta^k x_{t+k}.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Regime I — opponent plays B</strong><div class="body-text"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Own action now</th><th>Payoff now</th><th>Next-period payoff</th><th>Then</th></tr></thead><tbody><tr><td>$A$</td><td>$2$</td><td>$-1$</td><td>$1$ forever</td></tr><tr><td>$B$</td><td>$1$</td><td>$1$</td><td>$1$ forever</td></tr><tr><td>$C$</td><td>$0$</td><td>$-1$</td><td>$1$ forever</td></tr></tbody></table></div>
+<div class="math-display">$$\begin{aligned}U_I(A)&amp;=(1-\delta)(2-\delta+\delta^2+\delta^3+\cdots),\\U_I(B)&amp;=(1-\delta)(1+\delta+\delta^2+\delta^3+\cdots),\\U_I(C)&amp;=(1-\delta)(0-\delta+\delta^2+\delta^3+\cdots).\end{aligned}$$</div><p>Remove the common positive factor $1-\delta$ and cancel the identical terms from two periods later onward:</p>
+<div class="math-display">$$\begin{aligned}U_I(B)\geq U_I(A)&amp;\iff1+\delta\geq2-\delta\iff2\delta\geq1\iff\delta\geq\tfrac12,\\U_I(B)\geq U_I(C)&amp;\iff1+\delta\geq-\delta\quad\text{(always true).}\end{aligned}$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Regime II — opponent plays C</strong><div class="body-text"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Own action now</th><th>Payoff now</th><th>Next-period payoff</th><th>Then</th></tr></thead><tbody><tr><td>$A$</td><td>$0$</td><td>$-1$</td><td>$1$ forever</td></tr><tr><td>$B$</td><td>$-1$</td><td>$-1$</td><td>$1$ forever</td></tr><tr><td>$C$</td><td>$-1$</td><td>$1$</td><td>$1$ forever</td></tr></tbody></table></div><p>Choosing $A$ or $B$ prolongs punishment by one period. Choosing $C$ ends it next period:</p>
+<div class="math-display">$$\begin{aligned}U_{II}(A)&amp;=(1-\delta)(0-\delta+\delta^2+\delta^3+\cdots),\\U_{II}(B)&amp;=(1-\delta)(-1-\delta+\delta^2+\delta^3+\cdots),\\U_{II}(C)&amp;=(1-\delta)(-1+\delta+\delta^2+\delta^3+\cdots).\end{aligned}$$</div>
+<div class="math-display">$$\begin{aligned}U_{II}(C)\geq U_{II}(A)&amp;\iff-1+\delta\geq-\delta\iff\delta\geq\tfrac12,\\U_{II}(C)\geq U_{II}(B)&amp;\iff-1+\delta\geq-1-\delta\quad\text{(always true).}\end{aligned}$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Check both regimes</strong><div class="body-text"><p>Every history places the game in I or II. Both players’ comparisons are symmetric. Punishment must be optimal as well as normal play; checking I alone is not enough. By the one-shot deviation principle:</p>
+<div class="math-display">$$\boxed{(\sigma_1,\sigma_2)\text{ is a SPE}\iff\delta\geq\tfrac12,\quad\delta\in(0,1).}$$</div><p>At $\delta=1/2$, the binding deviations give equal payoffs. Equality is included because they are not strictly profitable.</p>
+</div></div></div></div></div>
+<div class="example-box" id="ex5-q3"><div class="example-task">3) Compare equilibrium payoffs in the finitely repeated game and in the infinitely repeated game.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex5-q3-solution" aria-expanded="false" data-label="Correction — Q3" onclick="toggle(this,'ex5-q3-solution')"><span class="toggle-label">Show Correction — Q3</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex5-q3-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Finite game — payoff 2 in every period</strong><div class="body-text"><div class="math-display">$$\begin{aligned}g_T&amp;=(1-\delta)\sum_{t=1}^T\delta^{t-1}\,2\\&amp;=2(1-\delta)\frac{1-\delta^T}{1-\delta}\\&amp;=\boxed{2(1-\delta^T)}.\end{aligned}$$</div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The sum starts at $t=1$ when the exponent is $t-1$. Starting it at $0$ would change the expression.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Proposed infinite-game SPE — payoff 1 on path</strong><div class="body-text"><p>Starting in Regime I, both players always choose $B$ on the equilibrium path:</p>
+<div class="math-display">$$g_\infty=(1-\delta)\sum_{t=1}^{\infty}\delta^{t-1}=\boxed{1}.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Compare the two payoffs</strong><div class="body-text"><div class="math-display">$$\begin{aligned}g_T\geq g_\infty&amp;\iff2(1-\delta^T)\geq1\\&amp;\iff2-2\delta^T\geq1\\&amp;\iff\delta^T\leq\tfrac12\\&amp;\iff\boxed{\delta\leq2^{-1/T}=\frac1{2^{1/T}}.}\end{aligned}$$</div>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Discount factor</th><th>Payoff comparison</th></tr></thead><tbody><tr><td>$\delta&lt;2^{-1/T}$</td><td>$g_T>g_\infty$</td></tr><tr><td>$\delta=2^{-1/T}$</td><td>$g_T=g_\infty$</td></tr><tr><td>$\delta>2^{-1/T}$</td><td>$g_T&lt;g_\infty$</td></tr></tbody></table></div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> “At least as high” corresponds to $\geq$; “strictly higher” corresponds to $>$. This comparison of equilibrium payoffs applies only for $\delta\geq1/2$, when the proposed infinite profile is a SPE.</div><p>Both horizons use the factor $1-\delta$. The finite payoff is not divided by the sum of its finite discount weights, so it is not an ordinary finite-horizon weighted average. For undiscounted finite play, use sums or averages separately; do not substitute $\delta=1$ into this normalization. The proposed infinite profile is not the only possible infinite-game SPE: playing $A$ forever is also a SPE.</p>
+</div></div></div></div></div>
+<div class="section-header subsection-target" data-subsection="Exercise 6" id="exercise-6"><span class="section-label example">Exercise 6</span><h2>Infinitely repeated Cournot game.</h2></div>
+<div class="concept-card cyan-top"><div class="body-text official-statement"><p>Exercise 6. — Infinitely repeated Cournot game. —</p>
+<p>Consider a Cournot duopoly with linear demand function $Q=D(p)=\max(a-p,0)$, $a=13$, and constant cost of production $c=1$ for both producers.</p>
+<p>Consider the $\infty$-repeated game, with discount factor $\delta$. Find conditions under which there exists a SPE where producers cooperate on path to produce only the monopoly quantity (on aggregate).</p>
+<p>Answer this question under two different specifications of market shares (on path):</p>
+</div></div>
+<div class="example-box" id="ex6-q1"><div class="example-task">1) Producers share the market equally.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex6-q1-solution" aria-expanded="false" data-label="Correction — Q1" onclick="toggle(this,'ex6-q1-solution')"><span class="toggle-label">Show Correction — Q1</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex6-q1-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Static Cournot equilibrium</strong><div class="body-text"><div class="math-display">$$\Pi_i=q_i(p-c),\qquad p=\max\{a-q_i-q_j,0\}.$$</div><p>For the relevant interior quantities, $\Pi_i=q_i(a-c-q_i-q_j)$. The second derivative in $q_i$ is $-2&lt;0$. Including the nonnegative-quantity constraint gives:</p>
+<div class="math-display">$$BR_i(q_j)=\max\left\{\frac{a-c-q_j}{2},0\right\}.$$</div>
+<div class="math-display">$$q_i^{NE}=\frac{a-c}{3},\quad Q^{NE}=\frac{2(a-c)}3,\quad p^{NE}=\frac{a+2c}3,\quad\Pi_i^{NE}=\frac{(a-c)^2}{9}.$$</div><p>With $a-c=13-1=12$:</p>
+<div class="math-display">$$q_i^{NE}=4,\quad Q^{NE}=8,\quad p^{NE}=5,\quad\boxed{\Pi_i^{NE}=16}.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Monopoly quantity shared equally</strong><div class="body-text"><p>Maximize total profit as if the two producers were one monopolist:</p>
+<div class="math-display">$$\max_Q Q(a-c-Q),\qquad a-c-2Q=0\Rightarrow Q^M=\frac{a-c}{2}.$$</div>
+<div class="math-display">$$q_i^M=\frac{Q^M}{2}=\frac{a-c}{4},\qquad p^M=\frac{a+c}{2}.$$</div>
+<div class="math-display">$$\Pi_i^M=q_i^M(p^M-c)=\frac{a-c}{4}\frac{a-c}{2}=\boxed{\frac{(a-c)^2}{8}}.$$</div>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th></th><th>Static Cournot NE</th><th>Equal-share monopoly outcome</th></tr></thead><tbody><tr><td>Individual quantity</td><td>$(a-c)/3=4$</td><td>$(a-c)/4=3$</td></tr><tr><td>Aggregate quantity</td><td>$2(a-c)/3=8$</td><td>$(a-c)/2=6$</td></tr><tr><td>Price</td><td>$(a+2c)/3=5$</td><td>$(a+c)/2=7$</td></tr><tr><td>Individual profit</td><td>$(a-c)^2/9=16$</td><td>$(a-c)^2/8=18$</td></tr></tbody></table></div><p>Lower aggregate output increases the price. Each producer receives $18$ instead of $16$, which creates an incentive to cooperate.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Define the TRIGGER strategy at every history</strong><div class="body-text"><div class="math-display">$$\sigma_i(h^{t-1})=\begin{cases}q_i^M,&amp;\text{type I: no deviation has occurred},\\q_i^{NE},&amp;\text{type II: a deviation has occurred}.\end{cases}$$</div><p>Type I means both producers have always chosen their prescribed monopoly quantities. After any deviation, both play the static Cournot NE forever. Unlike Exercise 5, this punishment never ends.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">4</div>
+<div class="step-body"><strong>Best one-shot deviation in type I</strong><div class="body-text"><p>Hold the opponent at $q_j^M=(a-c)/4$. Every current deviation triggers the same permanent punishment, so maximize the current profit by choosing the static best response:</p>
+<div class="math-display">$$\begin{aligned}q_i^D&amp;=BR_i(q_j^M)=\frac{a-c-\frac{a-c}{4}}2\\&amp;=\frac{\frac34(a-c)}2=\boxed{\frac{3(a-c)}8}.\end{aligned}$$</div>
+<div class="math-display">$$q_i^D=\frac{3\times12}{8}=\frac92=4.5.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">5</div>
+<div class="step-body"><strong>Calculate the deviation profit</strong><div class="body-text"><div class="math-display">$$\begin{aligned}\Pi_i^D&amp;=q_i^D(a-c-q_i^D-q_j^M)\\&amp;=\frac{3(a-c)}8\left[(a-c)-\frac{3(a-c)}8-\frac{a-c}{4}\right].\end{aligned}$$</div>
+<div class="math-display">$$(a-c)\left(1-\frac38-\frac14\right)=\frac38(a-c)\Rightarrow\boxed{\Pi_i^D=\frac9{64}(a-c)^2}.$$</div>
+<div class="math-display">$$\Pi_i^D=\frac9{64}\times144=\frac{81}{4}=20.25,\qquad16&lt;18&lt;\frac{81}{4}.$$</div><p>Deviation gains more today, but replaces all future monopoly profits with the lower Cournot NE profit.</p>
+<div class="matrix-wrap"><table class="comparison-table"><thead><tr><th>Situation</th><th>Own quantity</th><th>Opponent quantity</th><th>Own current profit</th></tr></thead><tbody><tr><td>Cooperation</td><td>$3$</td><td>$3$</td><td>$18$</td></tr><tr><td>Best deviation</td><td>$9/2$</td><td>$3$</td><td>$81/4$</td></tr><tr><td>Permanent punishment</td><td>$4$</td><td>$4$</td><td>$16$</td></tr></tbody></table></div></div></div></div>
+<div class="demo-step"><div class="step-num coral">6</div>
+<div class="step-body"><strong>Compare normalized continuation values</strong><div class="body-text"><p>For $0&lt;\delta&lt;1$, cooperating forever gives:</p>
+<div class="math-display">$$V_{\mathrm{cooperate}}=(1-\delta)\sum_{t\geq1}\delta^{t-1}\Pi_i^M=\Pi_i^M.$$</div><p>A one-shot deviation gives $\Pi_i^D$ now and $\Pi_i^{NE}$ in every later period:</p>
+<div class="math-display">$$\begin{aligned}V_{\mathrm{deviate}}&amp;=(1-\delta)\left[\Pi_i^D+\sum_{t\geq2}\delta^{t-1}\Pi_i^{NE}\right]\\&amp;=(1-\delta)\left[\Pi_i^D+\frac\delta{1-\delta}\Pi_i^{NE}\right]\\&amp;=\boxed{(1-\delta)\Pi_i^D+\delta\Pi_i^{NE}}.\end{aligned}$$</div>
+<div class="math-display">$$\begin{aligned}V_{\mathrm{deviate}}\leq V_{\mathrm{cooperate}}&amp;\iff\Pi_i^D-\delta\Pi_i^D+\delta\Pi_i^{NE}\leq\Pi_i^M\\&amp;\iff\Pi_i^D-\Pi_i^M\leq\delta(\Pi_i^D-\Pi_i^{NE})\\&amp;\iff\delta\geq\frac{\Pi_i^D-\Pi_i^M}{\Pi_i^D-\Pi_i^{NE}}.\end{aligned}$$</div><p>The denominator is positive. The numerator is the immediate gain from deviating; the denominator compares the deviation profit with the future punishment profit.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">7</div>
+<div class="step-body"><strong>Calculate the threshold</strong><div class="body-text"><p>Cancel the common positive factor $(a-c)^2$:</p>
+<div class="math-display">$$\frac{\frac9{64}(a-c)^2-\frac18(a-c)^2}{\frac9{64}(a-c)^2-\frac19(a-c)^2}=\frac{\frac9{64}-\frac18}{\frac9{64}-\frac19}.$$</div>
+<div class="math-display">$$\frac9{64}-\frac18=\frac{9-8}{64}=\frac1{64},\qquad\frac9{64}-\frac19=\frac{81-64}{576}=\frac{17}{576}.$$</div>
+<div class="math-display">$$\delta\geq\frac{1/64}{17/576}=\frac{576}{64\times17}=\boxed{\frac9{17}}.$$</div><p>Numerical check, using exact fractions first:</p>
+<div class="math-display">$$\frac{81/4-18}{81/4-16}=\frac{9/4}{17/4}=\frac9{17}=\frac{20.25-18}{20.25-16}=\frac{2.25}{4.25}.$$</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Check type-II histories and conclude</strong><div class="body-text"><p>In type II, both producers play the static NE forever. A one-shot deviation cannot improve the current profit, and does not change future play. The punishment is credible. Thus:</p>
+<div class="math-display">$$\boxed{\text{The equal-share TRIGGER profile is a SPE}\iff\delta\geq\frac9{17}.}$$</div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> This threshold characterizes the proposed permanent Cournot-NE punishment. It is not an exhaustive claim about all collusive SPE with other punishments.</div></div></div></div></div></div>
+<div class="example-box" id="ex6-q2"><div class="example-task">2) Producer 1 (2) gets $\frac23$ ($\frac13$) of the market.</div><button class="toggle-btn example-toggle" type="button" aria-controls="ex6-q2-solution" aria-expanded="false" data-label="Correction — Q2" onclick="toggle(this,'ex6-q2-solution')"><span class="toggle-label">Show Correction — Q2</span> <span class="arrow" aria-hidden="true">▼</span></button><div class="collapsible" id="ex6-q2-solution"><div class="demo-step"><div class="step-num coral">1</div>
+<div class="step-body"><strong>Cooperative quantities and price</strong><div class="body-text"><div class="math-display">$$Q^M=\frac{a-c}{2},\qquad q_1^M=\frac23Q^M=\frac{a-c}{3},\qquad q_2^M=\frac13Q^M=\frac{a-c}{6}.$$</div>
+<div class="math-display">$$\boxed{(q_1^M,q_2^M)=(4,2)},\qquad Q^M=6,\quad p^M=7.$$</div><p>Use the same TRIGGER rule as in Question 1, now with the prescribed quantities $(4,2)$ on path.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">2</div>
+<div class="step-body"><strong>Compare cooperative profits with punishment</strong><div class="body-text"><div class="math-display">$$\begin{aligned}\Pi_1^M&amp;=q_1^M(p^M-c)=\frac{a-c}{3}\frac{a-c}{2}=\frac{(a-c)^2}{6}=24,\\\Pi_2^M&amp;=q_2^M(p^M-c)=\frac{a-c}{6}\frac{a-c}{2}=\frac{(a-c)^2}{12}=12.\end{aligned}$$</div>
+<div class="math-display">$$\Pi_1^M=24>16=\Pi_1^{NE},\qquad\boxed{\Pi_2^M=12&lt;16=\Pi_2^{NE}.}$$</div><p>Producer 2 would receive more under the proposed punishment than under cooperation.</p>
+</div></div></div>
+<div class="demo-step"><div class="step-num coral">3</div>
+<div class="step-body"><strong>Producer 2’s best deviation</strong><div class="body-text"><p>Keep producer 1 at $q_1^M=(a-c)/3$. Then:</p>
+<div class="math-display">$$\begin{aligned}q_2^D&amp;=BR_2(q_1^M)=\frac{a-c-\frac{a-c}{3}}2\\&amp;=\frac{\frac23(a-c)}2=\boxed{\frac{a-c}{3}=4}.\end{aligned}$$</div>
+<div class="math-display">$$\begin{aligned}\Pi_2^D&amp;=q_2^D(a-c-q_1^M-q_2^D)\\&amp;=\frac{a-c}{3}\left(a-c-\frac{a-c}{3}-\frac{a-c}{3}\right)\\&amp;=\boxed{\frac{(a-c)^2}{9}=16}.\end{aligned}$$</div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> $BR_2(q_1^M)$ is a quantity; $\Pi_2^D$ is the profit obtained from that quantity. They must not be equated.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">4</div>
+<div class="step-body"><strong>Check producer 2’s incentive constraint</strong><div class="body-text"><div class="math-display">$$V_2^{\mathrm{cooperate}}=12,\qquad V_2^{\mathrm{deviate}}=(1-\delta)16+\delta16=16>12.$$</div><p>This deviation is profitable for every $\delta\in(0,1)$. It is enough to find one player with a profitable deviation to reject the proposed SPE.</p>
+<div class="math-display">$$\boxed{\text{The unequal-share TRIGGER profile is not a SPE for any }\delta\in(0,1).}$$</div>
+<div class="key-note amber"><strong>Mathematical clarification.</strong> The failure concerns permanent reversion to the static Cournot NE. It does not prove impossibility under every alternative credible punishment.</div></div></div></div>
+<div class="demo-step"><div class="step-num coral">✓</div>
+<div class="step-body"><strong>Compare the two market shares</strong><div class="body-text"><div class="matrix-wrap"><table class="comparison-table"><thead><tr><th></th><th>Equal shares</th><th>Unequal shares</th></tr></thead><tbody><tr><td>Monopoly quantities</td><td>$(3,3)$</td><td>$(4,2)$</td></tr><tr><td>Aggregate quantity</td><td>$6$</td><td>$6$</td></tr><tr><td>Price</td><td>$7$</td><td>$7$</td></tr><tr><td>Cooperative profits</td><td>$(18,18)$</td><td>$(24,12)$</td></tr><tr><td>Static NE profits</td><td>$(16,16)$</td><td>$(16,16)$</td></tr><tr><td>Sustained by the proposed TRIGGER rule</td><td>Yes if $\delta\geq9/17$</td><td>No</td></tr></tbody></table></div><p>Higher total profit is not enough. Its distribution matters: each producer must prefer cooperation to deviation.</p>
+</div></div></div></div></div><nav aria-label="Page navigation" class="session4-page-nav"><a class="sidebar-sublink" href="exercise-session-3.html">← Exercise Session 3</a><a class="sidebar-sublink" href="repeated-games.html">Chapter 2 — Repeated Games</a><a class="sidebar-sublink" href="#exercise-1">Back to Exercise 1 ↑</a></nav></div><!-- end main-content -->
+</div><!-- end main-wrap -->
+<script>
+let pendingTypeset = Promise.resolve();
+function typesetSolution(box) {
+  if (!window.MathJax || !MathJax.startup || !MathJax.startup.promise) return;
+  pendingTypeset = pendingTypeset
+    .then(() => MathJax.startup.promise)
+    .then(() => MathJax.typesetPromise([box]))
+    .catch(console.error);
+}
+function toggleSidebar() {
+  const open = document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('main-wrap').classList.toggle('expanded', !open);
+  document.querySelector('.topbar-toggle').setAttribute('aria-expanded', String(open));
+}
+function toggle(btn, id) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  const open = !box.classList.contains('open');
+  box.classList.toggle('open', open);
+  btn.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.querySelector('.toggle-label').textContent = (open ? 'Hide ' : 'Show ') + btn.dataset.label;
+  if (open) typesetSolution(box);
+}
+function revealCourseAnchor() {
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+  if (id === 'mixed-dom-example') id = 'mixed-iesds-example';
+  const target = document.getElementById(id);
+  if (!target) return;
+  let box = target;
+  while (box) {
+    if (box.classList.contains('collapsible') && !box.classList.contains('open')) {
+      const button = Array.from(document.querySelectorAll('.toggle-btn')).find(btn => btn.getAttribute('aria-controls') === box.id);
+      if (button) toggle(button, box.id);
+    }
+    box = box.parentElement;
+  }
+  target.scrollIntoView({ block: 'start' });
+}
+function initCourseUi() {
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    const match = (btn.getAttribute('onclick') || '').match(/toggle\(this,\s*['"]([^'"]+)['"]\)/);
+    if (!match) return;
+    btn.type = 'button';
+    btn.setAttribute('aria-controls', match[1]);
+    btn.setAttribute('aria-expanded', 'false');
+    if (!btn.querySelector('.toggle-label')) {
+      const label = btn.textContent.replace(/[▶►▼]/g, '').trim().replace(/^Show\s+/, '');
+      btn.dataset.label = label;
+      btn.textContent = '';
+      const text = document.createElement('span');
+      text.className = 'toggle-label';
+      text.textContent = 'Show ' + label;
+      const arrow = document.createElement('span');
+      arrow.className = 'arrow';
+      arrow.textContent = '▼';
+      arrow.setAttribute('aria-hidden', 'true');
+      btn.append(text, ' ', arrow);
+    }
+  });
+  if (window.matchMedia('(max-width:900px)').matches) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('main-wrap').classList.add('expanded');
+  }
+  const menu = document.querySelector('.topbar-toggle');
+  menu.setAttribute('aria-controls', 'sidebar');
+  menu.setAttribute('aria-expanded', String(document.getElementById('sidebar').classList.contains('open')));
+  menu.setAttribute('aria-label', 'Toggle course menu');
+  document.querySelector('.sidebar-close').setAttribute('aria-label', 'Close course menu');
+  revealCourseAnchor();
+  window.addEventListener('hashchange', revealCourseAnchor);
+  window.addEventListener('load', () => {
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+      MathJax.startup.promise.then(() => pendingTypeset).then(revealCourseAnchor).catch(console.error);
+    } else {
+      revealCourseAnchor();
+    }
+  }, { once: true });
+}
+
+/* ── CHAPTER PROGRESS BAR LOGIC ── */
+function initChapterProgress(){
+  const container = document.getElementById('chapterProgressBar');
+  if(!container) return;
+
+  const subsections = Array.from(document.querySelectorAll('.subsection-target'));
+  const revHeader = document.getElementById('sec-revision');
+  if(subsections.length === 0) return;
+
+  container.innerHTML = '';
+  const segments = subsections.map((sec, idx) => {
+    const seg = document.createElement('div');
+    seg.className = 'progress-segment' + (idx === 0 ? ' active' : '');
+    seg.setAttribute('role', 'button');
+    seg.setAttribute('tabindex', '0');
+    seg.setAttribute('aria-label', `${sec.dataset.subsection}: ${sec.querySelector('h2').textContent}`);
+    const jump = () => { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    seg.addEventListener('click', jump);
+    seg.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(); } });
+    container.appendChild(seg);
+    return seg;
+  });
+
+  function updateProgress(){
+    const scrollY = window.scrollY || window.pageYOffset;
+    const windowH = window.innerHeight;
+    const totalH = document.documentElement.scrollHeight;
+    const isAtBottom = (windowH + scrollY) >= (totalH - 60);
+
+    let inRevision = false;
+    if(revHeader){
+      const r = revHeader.getBoundingClientRect();
+      if(r.top <= 140) inRevision = true;
+    }
+
+    if(isAtBottom || inRevision){
+      segments.forEach(seg => { seg.className = 'progress-segment completed'; });
+      return;
+    }
+
+    let activeIdx = 0;
+    for(let i = 0; i < subsections.length; i++){
+      const rect = subsections[i].getBoundingClientRect();
+      if(rect.top <= 140){
+        activeIdx = i;
+      }
+    }
+
+    segments.forEach((seg, idx) => {
+      if(idx < activeIdx){
+        seg.className = 'progress-segment completed';
+      } else if(idx === activeIdx){
+        seg.className = 'progress-segment active';
+      } else {
+        seg.className = 'progress-segment';
+      }
+    });
+  }
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', () => { initCourseUi(); initChapterProgress(); });
+} else {
+  initCourseUi();
+  initChapterProgress();
+}
+</script>
+</body>
+</html>
